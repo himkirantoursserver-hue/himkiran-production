@@ -1,0 +1,108 @@
+HIMKIRAN EXPEDITIONS • EXPEDITION ATLAS
+Installation, launch and image guide
+====================================
+
+1. RUN ON YOUR COMPUTER
+Install Node.js 22.12 or newer (a current LTS release) with npm.
+Extract the entire ZIP. In Windows, open the extracted himkiran-atlas folder
+containing package.json. Click the address bar, type powershell and press Enter.
+
+  node -v
+  npm -v
+  npm ci
+  npm run dev
+
+Open http://localhost:5173 in your browser. If that port is busy, use the URL
+printed by Vite. Edit JSON or React files and the dev preview will refresh.
+Stop with Ctrl+C. To restart later, open the same folder and run npm run dev.
+If PowerShell restricts npm.ps1, use npm.cmd in place of npm.
+
+2. PREVIEW THE BUILT SITE LOCALLY
+  npm run build
+  npm start
+
+Open http://localhost:4173. This build pre-renders HTML and uses noindex.
+GTM is reserved for the production build. Use build + start to check metadata
+and real HTTP responses. The Vite dev server is for editing.
+No environment file, database credentials or backend services are needed.
+
+3. PRODUCTION LAUNCH
+Confirm the final domain in data/settings.json (siteUrl), approved package
+data, phone, WhatsApp number with country code, and artwork. Images in this
+delivery are generated illustrations. Replace them with approved trip photos.
+The enquiry form previews entries locally. Live lead submission is a later
+backend feature. Add approved contact details to enable contact shortcuts.
+
+  npm ci
+  npm run build:production
+  npm start
+
+For a Node-enabled hosting account, set this project folder as the app root.
+Use npm run build:production as the build command and npm start for startup.
+Restart the service after deploying a fresh build. The static file server
+uses the hosting provider's PORT or 4173. Configure domain DNS and HTTPS at
+your host. Alternatively upload the CONTENTS of dist to a static host.
+Configure directory index.html, real HTTP 404 handling using /404.html, HTTPS,
+preferred www/host redirects and old URL redirects there. Serve deep links
+directly. Avoid rewriting every unknown URL to the homepage with status 200.
+Upload only dist for static hosting. Keep source and configuration separately.
+Never use a production-indexable build for review domains.
+
+4. CONTENT AND FUTURE DATABASE
+data/packages.json     Create/update the package once. Keep its id stable.
+                       Slug sets /tour-packages/{slug}/. Published packages
+                       appear in listing. Featured + published packages appear
+                       in hero ordered by sortOrder. Day plans are stored separately. Empty dates/prices stay absent.
+data/itineraries.json   Independent admin records linked by packageId. Example:
+                       {"id":"plan-1","packageId":"trip-1","title":"Custom trip","days":["First day activities"]}
+                       Multiple plans may reference one destination; days are ordered.
+                       Current collection is empty. These records stay outside the public build.
+data/homepage.json     Homepage headings, intro, section copy and intro photo ID.
+data/gallery.json      Gallery files, alt text, captions and package IDs.
+data/blogs.json        Published guide records, paragraphs and linked package ID.
+data/faqs.json         Questions and answers.
+data/settings.json     Site identity, contact, canonical origin, GTM ID, default
+                       sharing graphic, socials and redirects (old path: new path).
+                       Example redirect: "/old-route": "/tour-packages/milam-glacier/"
+public/images/         Put media here. Reference /images/filename.webp in JSON.
+src/                   React website and styles.
+backend/               Empty placeholder (.gitkeep) for Node/Express/PostgreSQL.
+
+To add a journey, duplicate a package object, give it a unique id and slug,
+enter the route details and image paths, and set status/featured/sortOrder.
+Use an existing package ID for related gallery and journal entries. Rebuild
+and deploy after JSON changes. Slug changes require mapping old paths to new
+paths in settings.redirects. The supplied Node preview server reads that map.
+Configure equivalent redirects on a static host. Public JSON is for website
+content. Never place personal enquiry data, passwords or private tokens there.
+
+5. IMAGE EXPORT SIZES • WIDTH x HEIGHT, IN PIXELS
+Asset / JSON field                        W x H          Format
+Desktop package hero / banner             1680 x 960     WebP
+Mobile hero / mobileBanner                 800 x 700     WebP
+Package comparison thumbnail / cover      880 x 580     WebP
+Operator intro image (package cover)      880 x 580     WebP
+Gallery item / image                      880 x 580     WebP
+Package or default social share image    1200 x 630     JPEG
+Header logo (export on white/transparent) 420 x 280     WebP or PNG
+Favicon                                    64 x 64      PNG
+
+Dimensions above are delivery/export sizes. Keep high-resolution originals.
+The angled desktop panel crops the left edge. Keep the main summit or person
+away from that edge and check the portrait crop separately. Avoid embedded
+headlines in photographs: the site adds real text from JSON. Keep social
+image files public via HTTPS and use a fresh filename when replacing artwork.
+
+6. SEO AND TRACKING CHECKS
+Production build writes package-specific HTML, title, description, canonical,
+Open Graph and X cards, JSON-LD, sitemap.xml, robots.txt and 404.html.
+Homepage share graphic: settings.defaultShareImage. Package fallback order:
+shareImage, cover, site default. Use seoTitle/seoDescription for overrides.
+Published pages and the sitemap regenerate when you build.
+Tag Manager container GTM-PCZF8KNG loads once in production using the standard
+loader and noscript iframe. Configure GA4 inside GTM and check Tag Assistant.
+Data layer events: view_destination (package_id), whatsapp_click (package_id),
+call_click. No lead event is emitted for the local-only form preview.
+On the final domain verify a direct package URL, transition to another route,
+actual WhatsApp link preview, missing route (404), old URL (301), robots.txt,
+sitemap.xml and mobile performance. Submit production sitemap in Search Console.

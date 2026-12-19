@@ -1,0 +1,61 @@
+/* src/components/layout/FloatingContact.css */
+.floatingContact {
+  position: fixed;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.floatingContact a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.floatingContact a:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.32);
+}
+.floatingContact a:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+  box-shadow:
+    0 0 0 6px var(--green, #103a31),
+    0 6px 18px rgba(0, 0, 0, 0.28);
+}
+.floatingCall {
+  background: var(--orange, #bf4d17);
+}
+.floatingWhatsapp {
+  background: #25d366;
+}
+@media (max-width: 760px) {
+  .floatingContact {
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    gap: 10px;
+  }
+  .floatingContact a {
+    width: 50px;
+    height: 50px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .floatingContact a {
+    transition: none;
+  }
+  .floatingContact a:hover {
+    transform: none;
+  }
+}

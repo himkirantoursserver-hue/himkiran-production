@@ -1,0 +1,37 @@
+{
+  "name": "himkiran-expedition-atlas",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite --port 5173",
+    "dev:server": "node --watch backend/server.js --api-only",
+    "build": "node scripts/build.mjs",
+    "preview": "node backend/server.js",
+    "start": "node backend/server.js",
+    "build:production": "node scripts/production.mjs",
+    "images:upload": "node scripts/imagekit-upload.mjs",
+    "mail:test": "node scripts/test-mail.mjs",
+    "seed": "node scripts/seed-admin.mjs && node scripts/seed-data.mjs",
+    "seed:admin": "node scripts/seed-admin.mjs",
+    "seed:data": "node scripts/seed-data.mjs",
+    "db:check": "node scripts/db-check.mjs",
+    "format": "prettier --write . --ignore-path .gitignore",
+    "format:check": "prettier --check . --ignore-path .gitignore"
+  },
+  "dependencies": {
+    "@ckeditor/ckeditor5-build-classic": "44.3.0",
+    "mongodb": "7.10.0",
+    "nodemailer": "10.6.7",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "sanitize-html": "2.18.2"
+  },
+  "devDependencies": {
+    "prettier": "3.10.2",
+    "vite": "6.4.1"
+  }
+}

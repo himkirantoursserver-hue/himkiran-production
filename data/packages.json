@@ -1,0 +1,158 @@
+[
+  {
+    "id": "trip-1",
+    "slug": "milam-glacier",
+    "name": "Milam Glacier",
+    "title": "Milam Glacier",
+    "category": "Trekking",
+    "description": "Follow the valley towards the ice, where moraine trails give way to the great glacial basin of Kumaon.",
+    "region": "Kumaon",
+    "departure": "Haldwani",
+    "duration": "",
+    "price": "",
+    "status": "published",
+    "featured": true,
+    "sortOrder": 1,
+    "banner": "/images/milam-glacier-banner.webp",
+    "mobileBanner": "/images/milam-glacier-mobile.webp",
+    "cover": "/images/milam-glacier-cover.webp",
+    "shareImage": "/images/milam-glacier-share.jpg",
+    "imageAlt": "Sunlit ridges around an illustrated Himalayan glacier",
+    "seoTitle": "",
+    "seoDescription": "",
+    "longDescription": [
+      "Above Munsiyari, the Gori Ganga valley leads towards Milam. The river that runs below the trail begins at the glacier itself. It gives the walk a sense of direction long before the ice comes into view.",
+      "Milam suits travellers who enjoy the approach as much as the destination. Ask the team about time in Munsiyari and which stretch of the valley makes sense for your group."
+    ],
+    "nearbyPlaces": [
+      {
+        "name": "Munsiyari",
+        "description": "The mountain town where Milam treks begin."
+      },
+      {
+        "name": "Milam village",
+        "description": "A settlement in the upper valley close to the glacier."
+      },
+      {
+        "name": "Birthi Falls",
+        "description": "A waterfall stop to consider on the approach to Munsiyari."
+      }
+    ]
+  },
+  {
+    "id": "trip-2",
+    "slug": "adi-kailash-yatra",
+    "name": "Adi Kailash Yatra",
+    "title": "Adi Kailash Yatra",
+    "category": "Pilgrimage",
+    "description": "Journey into the high valleys of Kumaon on a pilgrimage to Adi Kailash, beginning in Haldwani.",
+    "region": "Kumaon",
+    "departure": "Haldwani",
+    "duration": "",
+    "price": "",
+    "status": "published",
+    "featured": true,
+    "sortOrder": 2,
+    "banner": "/images/adi-kailash-yatra-banner.webp",
+    "mobileBanner": "/images/adi-kailash-yatra-mobile.webp",
+    "cover": "/images/adi-kailash-yatra-cover.webp",
+    "shareImage": "/images/adi-kailash-yatra-share.jpg",
+    "imageAlt": "Alpenglow over a mountain and glacial lake",
+    "seoTitle": "",
+    "seoDescription": "",
+    "longDescription": [
+      "Adi Kailash draws pilgrims into the upper valleys beyond Dharchula. Around Jolingkong, the landscape opens out and the mountain becomes the focus of the journey.",
+      "Some travellers want time for worship near Parvati Kund. Others want a slower journey through the villages along the way. Share your priorities when you enquire."
+    ],
+    "nearbyPlaces": [
+      {
+        "name": "Dharchula",
+        "description": "A starting point for the journey into the upper valleys."
+      },
+      {
+        "name": "Kuti",
+        "description": "A village on the approach to Jolingkong."
+      },
+      {
+        "name": "Parvati Kund",
+        "description": "A sacred lake near Jolingkong."
+      }
+    ]
+  },
+  {
+    "id": "trip-3",
+    "slug": "om-parvat",
+    "name": "Om Parvat",
+    "title": "Om Parvat",
+    "category": "Pilgrimage",
+    "description": "Explore a pilgrimage through mountain valleys towards the snow-covered slopes of Om Parvat.",
+    "region": "Kumaon",
+    "departure": "Haldwani",
+    "duration": "",
+    "price": "",
+    "status": "published",
+    "featured": true,
+    "sortOrder": 3,
+    "banner": "/images/om-parvat-banner.webp",
+    "mobileBanner": "/images/om-parvat-mobile.webp",
+    "cover": "/images/om-parvat-cover.webp",
+    "shareImage": "/images/om-parvat-share.jpg",
+    "imageAlt": "Snow-covered ridge above a blue valley",
+    "seoTitle": "",
+    "seoDescription": "",
+    "longDescription": [
+      "Pilgrims travel towards Nabidhang for a view of Om Parvat. The mountain takes its name from the Om-like outline of snow on its face. What you can see depends on cloud and snow cover.",
+      "The approach is part of the experience, from Dharchula to the settlements of the upper valley. Tell the team if the viewpoint is your main interest or if you would also like time in the villages."
+    ],
+    "nearbyPlaces": [
+      {
+        "name": "Nabidhang",
+        "description": "The viewpoint associated with Om Parvat."
+      },
+      {
+        "name": "Gunji",
+        "description": "A village on the approach through the upper valley."
+      },
+      {
+        "name": "Dharchula",
+        "description": "A riverside town where travellers prepare for the onward journey."
+      }
+    ]
+  },
+  {
+    "id": "trip-4",
+    "slug": "khaliya-top",
+    "name": "Khaliya Top",
+    "title": "Khaliya Top",
+    "category": "Trekking",
+    "description": "Head towards the open meadows above Munsiyari for wide views across the Himalayan ridges.",
+    "region": "Kumaon",
+    "departure": "Haldwani",
+    "duration": "",
+    "price": "",
+    "status": "published",
+    "featured": true,
+    "sortOrder": 4,
+    "banner": "/images/khaliya-top-banner.webp",
+    "mobileBanner": "/images/khaliya-top-mobile.webp",
+    "cover": "/images/khaliya-top-cover.webp",
+    "shareImage": "/images/khaliya-top-share.jpg",
+    "imageAlt": "Golden light over an alpine meadow and distant peaks",
+    "seoTitle": "",
+    "seoDescription": "",
+    "longDescription": [
+      "Above Munsiyari, the climb towards Khaliya Top leads from the trees into open meadow. On a clear morning the Panchachuli peaks are the feature to look for across the valley.",
+      "The meadow itself can be the focus of the outing. When you enquire, tell the team how much walking you enjoy and whether you want to spend extra time around Munsiyari."
+    ],
+    "nearbyPlaces": [
+      {
+        "name": "Munsiyari",
+        "description": "A mountain base for exploring the Khaliya meadows."
+      },
+      {
+        "name": "Birthi Falls",
+        "description": "A possible break on the road towards Munsiyari."
+      }
+    ]
+  }
+]

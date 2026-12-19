@@ -1,0 +1,30 @@
+[
+  {
+    "id": "photo-0",
+    "packageId": "trip-1",
+    "caption": "Milam Glacier",
+    "image": "/images/milam-glacier-cover.webp",
+    "alt": "Sunlit ridges around an illustrated Himalayan glacier"
+  },
+  {
+    "id": "photo-1",
+    "packageId": "trip-2",
+    "caption": "Adi Kailash Yatra",
+    "image": "/images/adi-kailash-yatra-cover.webp",
+    "alt": "Alpenglow over a mountain and glacial lake"
+  },
+  {
+    "id": "photo-2",
+    "packageId": "trip-3",
+    "caption": "Om Parvat",
+    "image": "/images/om-parvat-cover.webp",
+    "alt": "Snow-covered ridge above a blue valley"
+  },
+  {
+    "id": "photo-3",
+    "packageId": "trip-4",
+    "caption": "Khaliya Top",
+    "image": "/images/khaliya-top-cover.webp",
+    "alt": "Golden light over an alpine meadow and distant peaks"
+  }
+]

@@ -1,0 +1,25 @@
+{
+  "title": "Explore our destinations",
+  "description": "Discover Kumaon pilgrimages and treks from Haldwani. Compare destinations and enquire about your chosen route.",
+  "listingTitle": "Find your destination",
+  "heroTitle": "Explore the Kumaon Himalaya",
+  "heroDescription": "From the sacred valleys of Adi Kailash to the trails of Milam Glacier, find a journey that begins in Haldwani.",
+  "why": {
+    "title": "Why travel with Himkiran?",
+    "imagePackageId": "trip-4",
+    "points": [
+      {
+        "title": "A starting point in Haldwani",
+        "text": "Plan your onward journey from the foothills of Uttarakhand into the valleys of Kumaon."
+      },
+      {
+        "title": "Pilgrimages and treks",
+        "text": "Choose a sacred mountain journey or a walking route through open meadows and glacier country."
+      },
+      {
+        "title": "Plan around your group",
+        "text": "Choose a destination and share your travel month and group size with the team."
+      }
+    ]
+  }
+}
