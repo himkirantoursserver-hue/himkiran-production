@@ -72,13 +72,40 @@ export async function readForm(req, limit = 2 * 1024 * 1024) {
   return out;
 }
 
-// Extra CSRF layer: if the browser sends an Origin header it must be this site.
-export function isSameOrigin(req) {
-  const origin = req.headers.origin;
-  if (!origin) return true;
+// Validate against configured public origins instead of a proxy-rewritten Host.
+// The password-reset form uses strict-origin so browser POSTs retain Origin
+// without sending the reset token in the Referer.
+const DEFAULT_ADMIN_ORIGINS = "https://himkirantours.in,https://www.himkirantours.in";
+
+function trustedAdminOrigins(env) {
+  const configured = String(env.ADMIN_ALLOWED_ORIGINS || DEFAULT_ADMIN_ORIGINS).split(",");
+  if (env.ADMIN_RESET_BASE_URL) configured.push(env.ADMIN_RESET_BASE_URL);
+  const allowed = new Set();
+  for (const value of configured) {
+    try {
+      const url = new URL(value.trim());
+      if (url.protocol === "https:" && !url.username && !url.password &&
+          url.pathname === "/" && !url.search && !url.hash) allowed.add(url.origin);
+    } catch { /* Invalid configuration is never a trusted origin. */ }
+  }
+  return allowed;
+}
+
+export function isSameOrigin(req, env = process.env) {
+  const { origin, referer, "sec-fetch-site": fetchSite, host } = req.headers;
+  if (fetchSite === "cross-site" || origin === "null") return false;
+  const source = origin || referer;
+  if (typeof source !== "string" || !source) return false;
   try {
-    const host = req.headers["x-forwarded-host"] || req.headers.host;
-    return new URL(origin).host === host;
+    const url = new URL(source);
+    // Origin is a serialized origin, never a URL with path or credentials.
+    if (origin && origin !== url.origin) return false;
+    if (trustedAdminOrigins(env).has(url.origin)) return true;
+    // Preserve direct local testing; never trust arbitrary forwarded hosts.
+    return env.NODE_ENV !== "production" &&
+      ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) &&
+      ["http:", "https:"].includes(url.protocol) &&
+      url.host === host;
   } catch {
     return false;
   }

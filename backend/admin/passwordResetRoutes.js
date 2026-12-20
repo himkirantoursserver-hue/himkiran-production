@@ -6,7 +6,7 @@ import { forgotPasswordView, resetPasswordView } from "./passwordResetViews.js";
 
 const requests = createLimiter({ limit: 3, windowMs: 15 * 60 * 1000 });
 const resets = createLimiter({ limit: 10, windowMs: 15 * 60 * 1000 });
-const privateHeaders = { "Referrer-Policy": "no-referrer" };
+const privateHeaders = { "Referrer-Policy": "strict-origin" };
 const reply = (res, status, html) => sendHtml(res, status, html, privateHeaders);
 
 export async function handlePasswordRecovery(req, res, repos, url, pathname) {

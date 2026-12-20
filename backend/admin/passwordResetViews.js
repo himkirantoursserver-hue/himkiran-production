@@ -4,7 +4,7 @@ import { adminAssetUrl } from "./assetBundle.js";
 function page(title, body) {
   return `<!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="strict-origin">
 <title>${esc(title)} | Himkiran Admin</title>
 <link rel="stylesheet" href="${adminAssetUrl("admin.css")}">
 </head><body class="login-page"><main class="login-card">
