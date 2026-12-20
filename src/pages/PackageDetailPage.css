@@ -38,11 +38,15 @@
   );
 }
 .hk-package-heading {
+  min-width: 0;
   max-width: 54rem;
+  overflow-wrap: anywhere;
 }
 .hk-package-heading nav {
   display: flex;
-  gap: 0.65rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.65rem;
   font-size: 0.9rem;
 }
 .hk-package-heading nav a {
@@ -69,6 +73,10 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(16rem, 0.48fr);
   gap: clamp(2rem, 6vw, 6rem);
+}
+.hk-package-body > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .hk-package-body section + section {
   margin-top: 3rem;
@@ -130,9 +138,22 @@
 .hk-package-enquire:hover {
   background: #205744;
 }
-@media (max-width: 740px) {
+@media (max-width: 760px) {
   .hk-package-body {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 2rem 6%;
+    gap: 2rem;
+  }
+  .hk-package .hk-package-hero {
+    padding: 1.5rem 6%;
+  }
+  .hk-package-body aside {
+    padding: 1.25rem;
+  }
+  .hk-package-richtext table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
   }
 }
 

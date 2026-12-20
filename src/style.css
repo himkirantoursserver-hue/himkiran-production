@@ -105,7 +105,7 @@ input:focus-visible {
   background: white;
   z-index: 20;
 }
-header {
+.site-header {
   display: flex;
   align-items: center;
   gap: 3vw;
@@ -125,7 +125,7 @@ header {
   object-fit: contain;
   display: block;
 }
-nav {
+#primary-navigation {
   display: flex;
   gap: 2.5vw;
 }
@@ -531,7 +531,7 @@ dialog::backdrop {
   }
 }
 @media (max-width: 760px) {
-  header {
+  .site-header {
     height: 68px;
     padding: 0 5vw;
     gap: 12px;
@@ -548,7 +548,7 @@ dialog::backdrop {
   .mobileMenu {
     display: block;
   }
-  nav {
+  #primary-navigation {
     display: none;
     position: absolute;
     top: 100%;
@@ -558,7 +558,7 @@ dialog::backdrop {
     padding: 18px 5vw;
     box-shadow: 0 8px 15px #0002;
   }
-  nav.open {
+  #primary-navigation.open {
     display: grid;
     gap: 15px;
   }
@@ -760,7 +760,7 @@ dialog::backdrop {
   }
 }
 
-header nav a[aria-current="page"] {
+#primary-navigation a[aria-current="page"] {
   text-decoration: underline;
   text-underline-offset: 6px;
 }

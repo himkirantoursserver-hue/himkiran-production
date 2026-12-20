@@ -5,7 +5,7 @@ export default function Header({ path }) {
   const [open, setOpen] = useState(false);
 
   return (
-    <header>
+    <header className="site-header">
       <a className="brand" href="/">
         <img src={settings.logo} alt={settings.brand} />
       </a>
