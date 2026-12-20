@@ -80,7 +80,7 @@ ${scripts}
 </body></html>`;
 }
 
-export function loginView({ error = "", email = "" } = {}) {
+export function loginView({ error = "", email = "", notice = "" } = {}) {
   return `<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -92,8 +92,10 @@ export function loginView({ error = "", email = "" } = {}) {
   <h1>Himkiran Admin</h1>
   <p class="muted">Sign in to manage your website.</p>
   ${error ? `<div class="notice error" role="alert">${esc(error)}</div>` : ""}
+  ${notice ? `<div class="notice ok" role="status">${esc(notice)}</div>` : ""}
   <label>Email<input type="email" name="email" value="${esc(email)}" autocomplete="username" required autofocus></label>
   <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+  <a href="/admin/forgot-password">Forgot password?</a>
   <button type="submit" class="btn">Sign in</button>
 </form>
 </body></html>`;

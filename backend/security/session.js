@@ -38,9 +38,10 @@ const isSecure = (req) =>
   Boolean(req.socket?.encrypted) ||
   req.headers["x-forwarded-proto"] === "https";
 
-export function createSessionCookie(req, userId) {
+export function createSessionCookie(req, userId, passwordHash) {
   const payload = {
     uid: userId,
+    version: sign("password:" + String(passwordHash)),
     csrf: randomBytes(24).toString("base64url"),
     exp: Math.floor(Date.now() / 1000) + MAX_AGE_SECONDS,
   };
@@ -76,8 +77,14 @@ export function readSession(req) {
     const payload = JSON.parse(Buffer.from(body, "base64url").toString("utf8"));
     if (!payload.uid || !payload.csrf || payload.exp < Date.now() / 1000)
       return null;
-    return { uid: payload.uid, csrf: payload.csrf };
+    return { uid: payload.uid, csrf: payload.csrf, version: payload.version };
   } catch {
     return null;
   }
+}
+
+// Bind sessions to the current password without putting its hash in the cookie.
+export function sessionMatchesUser(session, user) {
+  return Boolean(session?.version && user?.role === "admin" &&
+    session.uid === user.id && safeEqual(session.version, sign("password:" + String(user.passwordHash))));
 }

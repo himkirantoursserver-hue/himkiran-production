@@ -78,6 +78,23 @@ export async function createRepositories(env) {
         const user = db.users[String(id)];
         if (!user) return false;
         user.passwordHash = passwordHash;
+        delete user.passwordReset;
+        return true;
+      }, true),
+    setPasswordReset: (id, email, expectedHash, hash, expiresAt) =>
+      run((db) => {
+        const user = db.users[String(id)];
+        if (!user || user.email !== email || user.role !== "admin" || user.passwordHash !== expectedHash) return false;
+        user.passwordReset = { hash, expiresAt };
+        return true;
+      }, true),
+    consumePasswordReset: (id, email, hash, passwordHash, now) =>
+      run((db) => {
+        const user = db.users[String(id)];
+        if (!user || user.email !== email || user.role !== "admin" ||
+            user.passwordReset?.hash !== hash || !(user.passwordReset.expiresAt > now)) return false;
+        user.passwordHash = passwordHash;
+        delete user.passwordReset;
         return true;
       }, true),
     count: () => run((db) => Object.keys(db.users).length),

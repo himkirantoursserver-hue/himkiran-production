@@ -1,6 +1,7 @@
 // backend/admin/router.js
 import "../loadEnv.js";
 import { getAdminAsset } from "./assetBundle.js";
+import { handlePasswordRecovery } from "./passwordResetRoutes.js";
 import { contentExists, contentView, saveContent } from "./contentViews.js";
 import { getRepositories } from "../db/index.js";
 import { authenticate } from "../services/authService.js";
@@ -17,6 +18,7 @@ import {
   createSessionCookie,
   readSession,
   safeEqual,
+  sessionMatchesUser,
 } from "../security/session.js";
 import { createLimiter } from "../security/rateLimit.js";
 import {
@@ -70,14 +72,17 @@ export async function handleAdmin(req, res) {
     }
 
     const repos = await getRepositories();
+    if (await handlePasswordRecovery(req, res, repos, url, pathname)) return;
     const session = readSession(req);
+    const sessionUser = session ? await repos.users.findById(session.uid) : null;
+    const sessionValid = sessionMatchesUser(session, sessionUser);
 
     // ----- login / logout -----
     if (pathname === "/admin/login") {
       if (method === "GET") {
-        return session
+        return sessionValid
           ? redirect(res, "/admin")
-          : sendHtml(res, 200, loginView());
+          : sendHtml(res, 200, loginView({ notice: url.searchParams.get("reset") === "success" ? "Password updated. Sign in with your new password." : "" }), session ? { "Set-Cookie": clearSessionCookie(req) } : {});
       }
       if (method === "POST") {
         if (!isSameOrigin(req))
@@ -107,15 +112,15 @@ export async function handleAdmin(req, res) {
         }
         loginLimiter.reset(ip);
         return redirect(res, "/admin", {
-          "Set-Cookie": createSessionCookie(req, user.id),
+          "Set-Cookie": createSessionCookie(req, user.id, user.passwordHash),
         });
       }
       return sendHtml(res, 405, "Method not allowed");
     }
 
     // ----- everything below needs a logged-in admin -----
-    const user = session ? await repos.users.findById(session.uid) : null;
-    if (!user || user.role !== "admin") {
+    const user = sessionUser;
+    if (!sessionValid) {
       if (method === "GET") return redirect(res, "/admin/login");
       return sendJson(res, 401, { error: "Please log in again." });
     }

@@ -16,6 +16,9 @@
  *   findById(id)                      -> User | null
  *   create({ email, name, passwordHash, role }) -> User     (throws { code: "DUPLICATE" })
  *   updatePasswordHash(id, hash)      -> boolean
+ *   setPasswordReset(id, email, expectedHash, tokenHash, expiresAt) -> boolean
+ *   consumePasswordReset(id, email, tokenHash, passwordHash, now) -> boolean
+ *   Password-reset expiry and now are ISO strings; consumption must be atomic.
  *   count()                           -> number
  *   delete(id)                        -> boolean
  *   User = { id, email, name, role, passwordHash, createdAt }
@@ -59,6 +62,8 @@ const REQUIRED = {
     "findById",
     "create",
     "updatePasswordHash",
+    "setPasswordReset",
+    "consumePasswordReset",
     "count",
     "delete",
   ],

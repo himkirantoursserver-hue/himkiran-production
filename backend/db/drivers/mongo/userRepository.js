@@ -28,7 +28,22 @@ export function createUserRepository(db) {
     async updatePasswordHash(id, passwordHash) {
       const result = await users.updateOne(
         { _id: String(id) },
-        { $set: { passwordHash } },
+        { $set: { passwordHash }, $unset: { passwordReset: "" } },
+      );
+      return result.matchedCount > 0;
+    },
+    async setPasswordReset(id, email, expectedHash, hash, expiresAt) {
+      const result = await users.updateOne(
+        { _id: String(id), email, role: "admin", passwordHash: expectedHash },
+        { $set: { passwordReset: { hash, expiresAt } } },
+      );
+      return result.matchedCount > 0;
+    },
+    async consumePasswordReset(id, email, hash, passwordHash, now) {
+      const result = await users.updateOne(
+        { _id: String(id), email, role: "admin", "passwordReset.hash": hash,
+          "passwordReset.expiresAt": { $gt: now } },
+        { $set: { passwordHash }, $unset: { passwordReset: "" } },
       );
       return result.matchedCount > 0;
     },
