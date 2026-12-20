@@ -1096,3 +1096,108 @@ dialog::backdrop {
     grid-template-columns: 1fr;
   }
 }
+
+.destination-search-heading {
+  flex-wrap: wrap;
+}
+.destination-tools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  flex: 1;
+  flex-wrap: wrap;
+}
+.destination-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: #fffdf8;
+  min-width: 220px;
+  flex: 1;
+  max-width: 420px;
+  color: var(--green);
+}
+.destination-search:focus-within {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+.destination-search input {
+  font: inherit;
+  background: transparent;
+  border: 0;
+  outline: none;
+  min-width: 0;
+  width: 100%;
+  padding: 10px 0;
+  color: inherit;
+}
+.destination-search input::-webkit-search-cancel-button {
+  display: none;
+}
+.destination-search button {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font-size: 23px;
+  padding: 0 3px;
+  cursor: pointer;
+}
+.destination-result-count {
+  margin: -10px 0 18px;
+  color: #536455;
+  font-size: 14px;
+}
+.footer-socials {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+.footer-socials a {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--green);
+  text-decoration: none;
+}
+.footer-socials a:hover,
+.footer-socials a:focus-visible {
+  background: var(--green);
+  color: #fffdf8;
+  --footer-icon-cutout: var(--green);
+  text-decoration: none;
+}
+.footer-contact-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.footer-contact-link svg {
+  flex-shrink: 0;
+  color: var(--green);
+}
+@media (max-width: 760px) {
+  .destination-tools {
+    flex-basis: 100%;
+    justify-content: flex-start;
+  }
+  .destination-search {
+    min-width: 0;
+    max-width: none;
+    flex-basis: 100%;
+  }
+  .destination-tools .filters {
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+}

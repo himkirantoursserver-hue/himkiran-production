@@ -371,6 +371,7 @@ td.actions form {
   font-weight: 600;
 }
 .form input[type="text"],
+.form input[type="url"],
 .form input:not([type]),
 .form select,
 .form textarea,
@@ -734,4 +735,10 @@ code {
   .section-cards {
     grid-template-columns: 1fr;
   }
+}
+
+.form input[disabled][readonly] {
+  background: #eef1ed;
+  color: #536455;
+  cursor: not-allowed;
 }

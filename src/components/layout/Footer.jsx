@@ -10,8 +10,22 @@ import {
   blogUrl,
 } from "../../content.js";
 import { event } from "../../tracking.js";
-import FloatingContact from "./FloatingContact.jsx";
+import FloatingContact, {
+  PHONE_PATH,
+  WHATSAPP_PATH,
+} from "./FloatingContact.jsx";
+import { configuredSocials } from "../../../shared/socialLinks.js";
+import { SocialIcon } from "./FooterIcons.jsx";
 export default function Footer() {
+  const socials = configuredSocials(settings.socials);
+  const phone = String(settings.phone || "").trim();
+  const phoneDigits = phone.replace(/\D/g, "");
+  const phoneHref = (phone.startsWith("+") ? "+" : "") + phoneDigits;
+  const whatsapp = String(settings.whatsapp || "")
+    .trim()
+    .replace(/\D/g, "");
+  const hasPhone = /^\d{7,15}$/.test(phoneDigits);
+  const hasWhatsApp = /^[1-9]\d{7,14}$/.test(whatsapp);
   return (
     <>
       <footer className="siteFooter">
@@ -21,6 +35,22 @@ export default function Footer() {
               <img src={settings.logo} alt={settings.brand} />
             </a>
             <p>Haldwani departures · Uttarakhand</p>
+            {socials.length > 0 && (
+              <nav className="footer-socials" aria-label="Social media">
+                {socials.map((s) => (
+                  <a
+                    key={s.id}
+                    href={s.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={s.name}
+                    title={s.name}
+                  >
+                    <SocialIcon platform={s.id} />
+                  </a>
+                ))}
+              </nav>
+            )}
           </div>
           <section>
             <h2>Destinations</h2>
@@ -51,21 +81,52 @@ export default function Footer() {
                   {p.title}
                 </a>
               ))}
-            {settings.phone && (
+            {hasPhone && (
               <a
-                href={"tel:" + settings.phone}
-                onClick={() => event("call_click")}
+                className="footer-contact-link"
+                aria-label={"Call " + phone}
+                href={"tel:" + phoneHref}
+                onClick={() => event("call_click", { source: "footer" })}
               >
-                Call
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d={PHONE_PATH} />
+                </svg>
+                <span>{phone}</span>
+              </a>
+            )}
+            {hasWhatsApp && (
+              <a
+                className="footer-contact-link"
+                aria-label={"WhatsApp +" + whatsapp}
+                href={"https://wa.me/" + whatsapp}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => event("whatsapp_click", { source: "footer" })}
+              >
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d={WHATSAPP_PATH} />
+                </svg>
+                <span>+{whatsapp}</span>
               </a>
             )}
             {settings.email && <a href={"mailto:" + settings.email}>Email</a>}
             {settings.address && <p>{settings.address}</p>}
-            {settings.socials.map((s) => (
-              <a key={s.url} href={s.url}>
-                {s.name}
-              </a>
-            ))}
           </section>
         </div>
         <div className="footerBottom">

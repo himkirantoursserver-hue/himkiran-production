@@ -1,4 +1,9 @@
 import {
+  SOCIAL_PLATFORMS,
+  configuredSocials,
+  updateSocials,
+} from "../../shared/socialLinks.js";
+import {
   isSectionPage,
   sectionCards,
   saveSection,
@@ -17,8 +22,6 @@ const PAGE_FIELDS = {
     address: "Office address",
     logo: "Logo URL",
     defaultShareImage: "Default social image URL",
-    gtm: "Google Tag Manager ID",
-    socials: "Social links (label | HTTPS URL per line)",
   },
 };
 const labels = {
@@ -50,14 +53,6 @@ const set = (obj, key, value) => {
   if (b) (obj[a] ||= {})[b] = value;
   else obj[a] = value;
 };
-const pairs = (v, a, b) =>
-  text(v)
-    .split("\n")
-    .filter(Boolean)
-    .map((row) => {
-      const [first, ...rest] = row.split("|");
-      return { [a]: first.trim(), [b]: rest.join("|").trim() };
-    });
 const image = (v) => !v || /^(https:\/\/[^\s]+|\/images\/[\w./-]+)$/.test(v);
 export const contentExists = (name) => Object.hasOwn(labels, name);
 export async function contentView(repos, name, base, message = "") {
@@ -72,13 +67,7 @@ export async function contentView(repos, name, base, message = "") {
       '">' +
       csrfField(base.csrf);
     for (const [key, label] of Object.entries(PAGE_FIELDS[name])) {
-      let value = get(doc, key);
-      if (key === "socials")
-        value = (value || [])
-          .map((x) => (x.name || x.label) + " | " + x.url)
-          .join("\n");
-      if (key === "why.points")
-        value = (value || []).map((x) => x.title + " | " + x.text).join("\n");
+      const value = get(doc, key);
       if (name === "settings" && ["logo", "defaultShareImage"].includes(key)) {
         body +=
           "<label>" +
@@ -94,6 +83,26 @@ export async function contentView(repos, name, base, message = "") {
           '" data-folder="settings" accept="image/jpeg,image/png,image/webp,image/gif"><small data-upload-status></small></span></label>';
       } else body += input(key, label, value);
     }
+    const socials = configuredSocials(doc.socials);
+    body +=
+      '<label>Google Tag Manager ID<input type="text" value="' +
+      esc(doc.gtm) +
+      '" readonly disabled aria-describedby="gtm-protection"><small id="gtm-protection" class="muted">Tracking is protected and can only be changed by the developer.</small></label>';
+    body +=
+      '<fieldset class="panel"><legend>Social media links</legend><div class="grid2">' +
+      SOCIAL_PLATFORMS.map(
+        (platform) =>
+          "<label>" +
+          esc(platform.name) +
+          '<input type="url" name="social_' +
+          platform.id +
+          '" maxlength="2048" value="' +
+          esc(socials.find((s) => s.id === platform.id)?.url || "") +
+          '" placeholder="' +
+          esc(platform.placeholder) +
+          '"></label>',
+      ).join("") +
+      '</div><small class="muted">Leave a field empty to hide its icon on the website.</small></fieldset>';
     body += '<button class="btn">Save changes</button></form>';
   } else if (name === "enquiries") {
     body += enquiryTable(
@@ -318,13 +327,10 @@ export async function saveContent(repos, name, form, user) {
     const doc = await repos.content.getDocument(name);
     if (!doc) throw new Error("Seed website content first.");
     for (const key of Object.keys(PAGE_FIELDS[name])) {
-      let value = text(form[key]);
-      if (key === "socials") {
-        value = pairs(value, "name", "url");
-        if (value.some((x) => !x.name || !/^https:\/\/[^\s]+$/.test(x.url)))
-          throw new Error("Use a label and HTTPS URL for social links.");
-      }
-      if (key === "why.points") value = pairs(value, "title", "text");
+      if (!Object.hasOwn(form, key)) continue;
+      if (typeof form[key] !== "string")
+        throw new Error("Invalid settings field.");
+      const value = text(form[key]);
       if (["logo", "defaultShareImage"].includes(key) && !image(value))
         throw new Error("Invalid image URL.");
       if (["title", "brand"].includes(key) && !value)
@@ -337,10 +343,10 @@ export async function saveContent(repos, name, form, user) {
         throw new Error("Invalid phone number.");
       if (key === "email" && value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))
         throw new Error("Invalid email.");
-      if (key === "gtm" && value && !/^GTM-[A-Z0-9]+$/.test(value))
-        throw new Error("Invalid GTM ID.");
       set(doc, key, value);
     }
+    // Only allowlisted fields are saved; any submitted gtm or raw socials is ignored.
+    doc.socials = updateSocials(doc.socials, form);
     await repos.content.saveDocument(name, doc, { overwrite: true });
     return;
   }
