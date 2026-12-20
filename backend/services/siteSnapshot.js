@@ -1,4 +1,4 @@
-// The database is authoritative. Seed JSON is never used as a production fallback.
+// The database is authoritative. Seed input is never used as a runtime fallback.
 import { mkdir, writeFile, readFile } from "node:fs/promises";
 import path from "node:path";
 import { destinationPagePaths } from "../../shared/packagePagination.js";
@@ -33,12 +33,14 @@ export async function loadSiteSnapshot(repos) {
 export async function writeSnapshot(snapshot, directory) {
   await mkdir(directory, { recursive: true });
   await Promise.all(
-    Object.entries(snapshot).map(([name, data]) =>
-      writeFile(
-        path.join(directory, name + ".json"),
-        JSON.stringify(data, null, 2) + "\n",
+    Object.entries(snapshot)
+      .filter(([name]) => name !== "itineraries")
+      .map(([name, data]) =>
+        writeFile(
+          path.join(directory, name + ".json"),
+          JSON.stringify(data, null, 2) + "\n",
+        ),
       ),
-    ),
   );
 }
 export async function oldManifest(directory = "dist") {

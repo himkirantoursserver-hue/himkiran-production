@@ -3,78 +3,46 @@ Installation, launch and image guide
 ====================================
 
 1. RUN ON YOUR COMPUTER
-Install Node.js 22.12 or newer (a current LTS release) with npm.
-Extract the entire ZIP. In Windows, open the extracted himkiran-atlas folder
-containing package.json. Click the address bar, type powershell and press Enter.
-
-  node -v
-  npm -v
-  npm ci
-  npm run dev
-
-Open http://localhost:5173 in your browser. If that port is busy, use the URL
-printed by Vite. Edit JSON or React files and the dev preview will refresh.
-Stop with Ctrl+C. To restart later, open the same folder and run npm run dev.
-If PowerShell restricts npm.ps1, use npm.cmd in place of npm.
-
-2. PREVIEW THE BUILT SITE LOCALLY
-  npm run build
-  npm start
-
-Open http://localhost:4173. This build pre-renders HTML and uses noindex.
-GTM is reserved for the production build. Use build + start to check metadata
-and real HTTP responses. The Vite dev server is for editing.
-No environment file, database credentials or backend services are needed.
-
-3. PRODUCTION LAUNCH
-Confirm the final domain in data/settings.json (siteUrl), approved package
-data, phone, WhatsApp number with country code, and artwork. Images in this
-delivery are generated illustrations. Replace them with approved trip photos.
-The enquiry form previews entries locally. Live lead submission is a later
-backend feature. Add approved contact details to enable contact shortcuts.
+Install Node.js 22.12 or newer. Open PowerShell in the project folder.
+Configure .env with the MongoDB Atlas URI, database name, session secret,
+ImageKit and SMTP settings. Use DB_DRIVER=mongo.
 
   npm ci
+  npm run db:check
   npm run build:production
   npm start
 
-For a Node-enabled hosting account, set this project folder as the app root.
-Use npm run build:production as the build command and npm start for startup.
-Restart the service after deploying a fresh build. The static file server
-uses the hosting provider's PORT or 4173. Configure domain DNS and HTTPS at
-your host. Alternatively upload the CONTENTS of dist to a static host.
-Configure directory index.html, real HTTP 404 handling using /404.html, HTTPS,
-preferred www/host redirects and old URL redirects there. Serve deep links
-directly. Avoid rewriting every unknown URL to the homepage with status 200.
-Upload only dist for static hosting. Keep source and configuration separately.
-Never use a production-indexable build for review domains.
+Open http://localhost:4173 and http://localhost:4173/admin.
+Stop with Ctrl+C. For an empty database only, run npm run seed once before
+building. Do not reseed an already-populated client database.
 
-4. CONTENT AND FUTURE DATABASE
-data/packages.json     Create/update the package once. Keep its id stable.
-                       Slug sets /tour-packages/{slug}/. Published packages
-                       appear in listing. Featured + published packages appear
-                       in hero ordered by sortOrder. Day plans are stored separately. Empty dates/prices stay absent.
-data/itineraries.json   Independent admin records linked by packageId. Example:
-                       {"id":"plan-1","packageId":"trip-1","title":"Custom trip","days":["First day activities"]}
-                       Multiple plans may reference one destination; days are ordered.
-                       Current collection is empty. These records stay outside the public build.
-data/homepage.json     Homepage headings, intro, section copy and intro photo ID.
-data/gallery.json      Gallery files, alt text, captions and package IDs.
-data/blogs.json        Published guide records, paragraphs and linked package ID.
-data/faqs.json         Questions and answers.
-data/settings.json     Site identity, contact, canonical origin, GTM ID, default
-                       sharing graphic, socials and redirects (old path: new path).
-                       Example redirect: "/old-route": "/tour-packages/milam-glacier/"
-public/images/         Put media here. Reference /images/filename.webp in JSON.
-src/                   React website and styles.
-backend/               Empty placeholder (.gitkeep) for Node/Express/PostgreSQL.
+2. DEVELOPMENT
+  npm run dev:server
+In a second terminal:
+  npm run dev
 
-To add a journey, duplicate a package object, give it a unique id and slug,
-enter the route details and image paths, and set status/featured/sortOrder.
-Use an existing package ID for related gallery and journal entries. Rebuild
-and deploy after JSON changes. Slug changes require mapping old paths to new
-paths in settings.redirects. The supplied Node preview server reads that map.
-Configure equivalent redirects on a static host. Public JSON is for website
-content. Never place personal enquiry data, passwords or private tokens there.
+The Vite frontend on 5173 uses the configured DB and updates on content changes.
+The backend/admin listens on 4000. npm run build produces a noindex preview
+from the database; npm run build:production generates the indexable release.
+
+3. PRODUCTION LAUNCH
+Configure the deployment environment with MongoDB Atlas, SSL, approved
+business details and ImageKit/SMTP credentials. Build and start as above.
+Hosting must support Node, writable build storage and build dependencies.
+Set the final canonical siteUrl in MongoDB settings; verify it before launch.
+The enquiry form stores leads in the database and sends email when configured.
+Do not deploy a noindex preview as the public production site.
+
+4. CONTENT MANAGEMENT
+The database is the only runtime content source. Edit packages, blogs,
+gallery, FAQs, homepage, destinations, settings and custom pages through
+the admin panel. Changes trigger a publish; retry from the dashboard if
+publishing fails. Featured packages are limited to five. Package details
+include itinerary, inclusions, exclusions and travel notes.
+The original seed inputs are archived in scripts/seed-input for explicit
+first-time seeding only. They are not used by preview, production or admin
+dropdowns. Never commit private credentials or enquiry data.
+Images may be served from ImageKit or approved public image URLs.
 
 5. IMAGE EXPORT SIZES • WIDTH x HEIGHT, IN PIXELS
 Asset / JSON field                        W x H          Format
@@ -90,7 +58,7 @@ Favicon                                    64 x 64      PNG
 Dimensions above are delivery/export sizes. Keep high-resolution originals.
 The angled desktop panel crops the left edge. Keep the main summit or person
 away from that edge and check the portrait crop separately. Avoid embedded
-headlines in photographs: the site adds real text from JSON. Keep social
+headlines in photographs: the site adds real text from the published database snapshot. Keep social
 image files public via HTTPS and use a fresh filename when replacing artwork.
 
 6. SEO AND TRACKING CHECKS
@@ -102,7 +70,7 @@ Published pages and the sitemap regenerate when you build.
 Tag Manager container GTM-PCZF8KNG loads once in production using the standard
 loader and noscript iframe. Configure GA4 inside GTM and check Tag Assistant.
 Data layer events: view_destination (package_id), whatsapp_click (package_id),
-call_click. No lead event is emitted for the local-only form preview.
+call_click. enquiry_submitted is emitted after successful API submission.
 On the final domain verify a direct package URL, transition to another route,
 actual WhatsApp link preview, missing route (404), old URL (301), robots.txt,
 sitemap.xml and mobile performance. Submit production sitemap in Search Console.

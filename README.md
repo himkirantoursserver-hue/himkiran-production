@@ -13,7 +13,7 @@ Node 22.12+; run commands from the project root. The original Expedition Atlas f
 
 ## Content & SEO
 
-Production builds read MongoDB via repository contracts; data/ is seed input only. A generated, temporary snapshot feeds Vite; published pages, sitemap, metadata, redirects and the enquiry package manifest are emitted together. Draft records and enquiries are never exported to the website. Set published content to noindex to exclude it from the sitemap. Saving admin website content triggers a rebuild automatically; use Dashboard > Publish site to retry a failed build. During a build the old release continues serving; a failed activation restores the previous release. Keep the previous manifest across deployments to retain slug redirects.
+Every build, publish and dev preview reads the configured database via repository contracts. MongoDB Atlas is the production content source. The old data directory has been removed. Archived seed inputs in scripts/seed-input are used only by the explicit seed:data command for an empty database; never re-seed an established site. A generated, temporary snapshot feeds Vite; published pages, sitemap, metadata, redirects and the enquiry package manifest are emitted together. Draft records and enquiries are never exported to the website. Set published content to noindex to exclude it from the sitemap. Saving admin website content triggers a rebuild automatically; use Dashboard > Publish site to retry a failed build. During a build the old release continues serving; a failed activation restores the previous release. Keep the previous manifest across deployments to retain slug redirects.
 
 Gallery, FAQs, Homepage, Destinations page, Business settings, custom Pages and Enquiries are available from the admin navigation. Create standalone pages at /pages/<slug>/ and optionally link them in the footer. They share the same publish and SEO workflow. Manage banner images through package edit / featured status. Package edit also supports itinerary text, inclusions, exclusions and travel notes. Configure phone, address, email and social links with client-approved details.
 
@@ -21,7 +21,7 @@ Sitemap permanently lives at /sitemap.xml, robots at /robots.txt. Submit sitemap
 
 ## Local development and checks
 
-`npm run dev` serves the seed-based design preview on 5173; in another terminal `npm run dev:server` serves API/admin on 4000. Admin updates use the configured DB; preview builds from Dashboard use DB snapshots. To verify the real published site, use `npm run build:production` and `npm start` with a test database. DB_DRIVER=file is a development-only alternative; DB_FILE determines its path.
+`npm run dev` serves a database-backed Vite editing preview on 5173 and refreshes the snapshot on content changes. In another terminal `npm run dev:server` serves API/admin on 4000. Both require the configured database. `npm run build` reads the database and produces a noindex preview; `npm run build:production` reads the database and produces an indexable release. No published content is loaded from seed inputs. To verify the real published site, use `npm run build:production` and `npm start` with a test database. DB_DRIVER=file is an explicitly selected local test adapter; DB_FILE determines its path. Use DB_DRIVER=mongo for all real environments.
 
 Run `npm run format:check`, `node --test tests/*.test.js`, and `npm run db:check` on a test DB. Test real ImageKit and SMTP using client-approved account settings before live launch.
 

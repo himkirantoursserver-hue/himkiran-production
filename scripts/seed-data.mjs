@@ -1,5 +1,5 @@
 // scripts/seed-data.mjs
-// Copies the JSON files in /data into the database.
+// Explicit, one-time import from the archived seed inputs. Never invoked by runtime or builds.
 // Run: npm run seed:data              (adds only what is missing; never touches edited records)
 //      npm run seed:data -- --reset   (overwrites matching records with the file contents)
 import "../backend/loadEnv.js";
@@ -10,7 +10,9 @@ import { longDescriptionToHtml } from "../backend/services/packageService.js";
 
 const overwrite = process.argv.includes("--reset");
 const read = async (name) =>
-  JSON.parse(await readFile(path.resolve("data", name + ".json"), "utf8"));
+  JSON.parse(
+    await readFile(path.resolve("scripts/seed-input", name + ".json"), "utf8"),
+  );
 const escapeHtml = (s) =>
   String(s).replace(
     /[&<>"']/g,

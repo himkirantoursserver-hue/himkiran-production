@@ -2,8 +2,6 @@
 import "../loadEnv.js";
 import { getAdminAsset } from "./assetBundle.js";
 import { contentExists, contentView, saveContent } from "./contentViews.js";
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import { getRepositories } from "../db/index.js";
 import { authenticate } from "../services/authService.js";
 import { createBlog, updateBlog } from "../services/blogService.js";
@@ -43,16 +41,9 @@ import {
 
 const loginLimiter = createLimiter({ limit: 8, windowMs: 15 * 60 * 1000 });
 
-// Trips for the "related destination" dropdown: database first, data file as fallback.
+// The database is authoritative, including when the package list is empty.
 async function loadTrips(repos) {
-  let trips = await repos.packages.findAll();
-  if (!trips.length) {
-    trips = JSON.parse(
-      await readFile(path.resolve("data/packages.json"), "utf8").catch(
-        () => "[]",
-      ),
-    );
-  }
+  const trips = await repos.packages.findAll();
   return trips
     .filter((t) => t.id && t.name)
     .map((t) => ({ id: t.id, name: t.name }));

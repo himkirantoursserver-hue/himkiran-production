@@ -75,6 +75,11 @@ function readJson(req) {
 }
 
 async function findTrip(id) {
+  if (process.argv.includes("--api-only")) {
+    const repo = await getRepositories();
+    const row = await repo.packages.findById(id);
+    return row?.status === "published" ? row : null;
+  }
   try {
     const manifest = JSON.parse(
       await readFile(path.resolve("dist/site-manifest.json"), "utf8"),
@@ -84,10 +89,7 @@ async function findTrip(id) {
     );
   } catch (error) {
     if (error.code !== "ENOENT") throw error;
-    if (!process.argv.includes("--api-only")) return null;
-    const repo = await getRepositories();
-    const row = await repo.packages.findById(id);
-    return row?.status === "published" ? row : null;
+    return null;
   }
 }
 

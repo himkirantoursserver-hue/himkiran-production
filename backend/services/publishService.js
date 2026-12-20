@@ -18,7 +18,6 @@ function runBuild() {
                 : "production")) === "preview"
               ? "preview"
               : "production",
-          SITE_DATA_SOURCE: "database",
           BUILD_OUT_DIR: "dist-next",
         },
         stdio: ["ignore", "pipe", "pipe"],

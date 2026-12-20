@@ -15,7 +15,7 @@ import { destinationPagePaths } from "../shared/packagePagination.js";
 import { selectHeroPackages } from "../shared/featuredPackages.js";
 export { home, faq };
 
-// Every image path in /data is converted to an ImageKit URL here, once,
+// Every image path in the published database snapshot is converted to an ImageKit URL here, once,
 // so no component needs to know about ImageKit.
 export const settings = {
   ...rawSettings,

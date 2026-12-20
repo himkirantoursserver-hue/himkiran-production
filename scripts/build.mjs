@@ -11,55 +11,50 @@ import {
   buildManifest,
 } from "../backend/services/siteSnapshot.js";
 const production = process.env.SITE_MODE === "production";
-const useDb = production || process.env.SITE_DATA_SOURCE === "database";
-let snapshotDir;
+// Both preview and production always load a fresh database snapshot.
 let snapshot;
-if (useDb) {
-  try {
-    snapshot = await loadSiteSnapshot(await getRepositories());
-  } finally {
-    await closeRepositories();
-  }
-  snapshotDir = await mkdtemp(path.resolve(".site-data-"));
+try {
+  snapshot = await loadSiteSnapshot(await getRepositories());
+} finally {
+  await closeRepositories();
+}
+const snapshotDir = await mkdtemp(path.resolve(".site-data-"));
+let server;
+try {
   await writeSnapshot(snapshot, snapshotDir);
   process.env.SITE_DATA_DIR = snapshotDir;
-}
-const source = process.env.SITE_DATA_DIR || "data";
-
-// Check independent admin records without importing private plans into the frontend.
-const packages = JSON.parse(
-  await readFile(path.join(source, "packages.json"), "utf8"),
-);
-const itineraries = JSON.parse(
-  await readFile(path.join(source, "itineraries.json"), "utf8"),
-);
-const packageIds = new Set(packages.map((item) => item.id));
-const planIds = new Set();
-for (const plan of itineraries) {
-  if (!plan.id || planIds.has(plan.id) || !packageIds.has(plan.packageId)) {
-    throw new Error("Invalid itinerary ID or package reference: " + plan.id);
+  // Check independent admin records without importing private plans into the frontend.
+  const { packages, itineraries } = snapshot;
+  const packageIds = new Set(packages.map((item) => item.id));
+  const planIds = new Set();
+  for (const plan of itineraries) {
+    if (!plan.id || planIds.has(plan.id) || !packageIds.has(plan.packageId)) {
+      throw new Error("Invalid itinerary ID or package reference: " + plan.id);
+    }
+    planIds.add(plan.id);
   }
-  planIds.add(plan.id);
-}
-// The admin "Publish" button builds into BUILD_OUT_DIR (dist-next) and swaps it in
-// only when the build succeeds, so the live site is never left half-built.
-const outDir = process.env.BUILD_OUT_DIR || "dist";
-const previousManifest = await oldManifest();
-await build({ build: { outDir } });
-const template = await readFile(path.join(outDir, "index.html"), "utf8");
-const server = await createServer({
-  server: { middlewareMode: true },
-  appType: "custom",
-});
-const esc = (s) =>
-  String(s).replace(
-    /[&<>"']/g,
-    (c) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
-        c
-      ],
-  );
-try {
+  // The admin "Publish" button builds into BUILD_OUT_DIR (dist-next) and swaps it in
+  // only when the build succeeds, so the live site is never left half-built.
+  const outDir = process.env.BUILD_OUT_DIR || "dist";
+  const previousManifest = await oldManifest();
+  await build({ build: { outDir } });
+  const template = await readFile(path.join(outDir, "index.html"), "utf8");
+  server = await createServer({
+    server: { middlewareMode: true },
+    appType: "custom",
+  });
+  const esc = (s) =>
+    String(s).replace(
+      /[&<>"']/g,
+      (c) =>
+        ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        })[c],
+    );
   const {
     render,
     settings,
@@ -215,10 +210,7 @@ try {
     "User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /api/\n" +
       (production ? "Sitemap: " + base + "/sitemap.xml\n" : ""),
   );
-  const manifest = buildManifest(
-    snapshot || { packages: trips, blogs, pages, settings },
-    previousManifest,
-  );
+  const manifest = buildManifest(snapshot, previousManifest);
   await writeFile(
     path.join(outDir, "redirects.json"),
     JSON.stringify(manifest.redirects),
@@ -228,6 +220,9 @@ try {
     JSON.stringify(manifest),
   );
 } finally {
-  await server.close();
-  if (snapshotDir) await rm(snapshotDir, { recursive: true, force: true });
+  try {
+    await server?.close();
+  } finally {
+    await rm(snapshotDir, { recursive: true, force: true });
+  }
 }

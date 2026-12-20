@@ -7,7 +7,7 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "dev": "vite --port 5173",
+    "dev": "node scripts/dev.mjs",
     "dev:server": "node --watch backend/server.js --api-only",
     "build": "node scripts/build.mjs",
     "preview": "node backend/server.js",

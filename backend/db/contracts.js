@@ -31,7 +31,7 @@
  *   Blog = { id, slug, title, summary, packageId, status, content,
  *            featuredImage, featuredImageAlt, createdAt, updatedAt }
  *
- * packages  (data/packages.json - the tour packages)
+ * packages  (the tour packages)
  *   findAll()                         -> Package[]         (sortOrder ascending)
  *   findById(id) / findBySlug(slug)   -> Package | null
  *   create(pkg)                       -> Package           (throws { code: "DUPLICATE" } on id or slug)
@@ -45,7 +45,7 @@
  *               longDescription (HTML), nearbyPlaces: [{ name, description }],
  *               createdAt, updatedAt }
  *
- * content  (the other JSON files in /data)
+ * content  (website documents and collections)
  *   listCollection(name)              -> object[]          (original order)
  *   saveCollection(name, items, { keyField, overwrite }) -> { inserted, updated, skipped }
  *   deleteCollection(name)            -> number
