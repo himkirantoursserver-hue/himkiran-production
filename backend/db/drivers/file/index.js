@@ -84,15 +84,27 @@ export async function createRepositories(env) {
     setPasswordReset: (id, email, expectedHash, hash, expiresAt) =>
       run((db) => {
         const user = db.users[String(id)];
-        if (!user || user.email !== email || user.role !== "admin" || user.passwordHash !== expectedHash) return false;
+        if (
+          !user ||
+          user.email !== email ||
+          user.role !== "admin" ||
+          user.passwordHash !== expectedHash
+        )
+          return false;
         user.passwordReset = { hash, expiresAt };
         return true;
       }, true),
     consumePasswordReset: (id, email, hash, passwordHash, now) =>
       run((db) => {
         const user = db.users[String(id)];
-        if (!user || user.email !== email || user.role !== "admin" ||
-            user.passwordReset?.hash !== hash || !(user.passwordReset.expiresAt > now)) return false;
+        if (
+          !user ||
+          user.email !== email ||
+          user.role !== "admin" ||
+          user.passwordReset?.hash !== hash ||
+          !(user.passwordReset.expiresAt > now)
+        )
+          return false;
         user.passwordHash = passwordHash;
         delete user.passwordReset;
         return true;
@@ -221,6 +233,17 @@ export async function createRepositories(env) {
           }
         }
         return result;
+      }, true),
+    updateEnquiry: (id, update, event) =>
+      run((db) => {
+        const row = db.collections.enquiries?.[id];
+        if (!row) return false;
+        row.data = {
+          ...row.data,
+          ...update,
+          history: [...(row.data.history || []), event],
+        };
+        return true;
       }, true),
     deleteItem: (name, key) =>
       run((db) => delete (db.collections[name] || {})[key], true),

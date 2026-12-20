@@ -48,3 +48,31 @@ for (const control of document.querySelectorAll('select[name="status"]')) {
   control.addEventListener("change", sync);
   sync();
 }
+
+// Progressive enhancement for every password field, including recovery pages.
+function addPasswordToggle(input) {
+  if (input.dataset.passwordToggle) return;
+  input.dataset.passwordToggle = "true";
+  const wrapper = document.createElement("span");
+  wrapper.className = "password-control";
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "password-toggle";
+  button.setAttribute("aria-label", "Show password");
+  button.setAttribute("aria-pressed", "false");
+  const eye =
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M3 3l18 18"/></svg>';
+  button.innerHTML = eye;
+  input.before(wrapper);
+  wrapper.append(input, button);
+  button.addEventListener("click", () => {
+    const visible = input.type === "password";
+    input.type = visible ? "text" : "password";
+    button.setAttribute(
+      "aria-label",
+      visible ? "Hide password" : "Show password",
+    );
+    button.setAttribute("aria-pressed", String(visible));
+  });
+}
+document.querySelectorAll('input[type="password"]').forEach(addPasswordToggle);

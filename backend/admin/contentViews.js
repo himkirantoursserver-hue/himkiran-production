@@ -1,3 +1,4 @@
+import { enquiryTable, saveEnquiry } from "./enquiryManagement.js";
 import { adminScripts } from "./assetBundle.js";
 import { sanitizeContent, slugify } from "../services/blogService.js";
 import { randomUUID } from "node:crypto";
@@ -81,7 +82,11 @@ export async function contentView(repos, name, base, message = "") {
   let body = "<h1>" + esc(labels[name]) + "</h1>";
   if (PAGE_FIELDS[name]) {
     const doc = (await repos.content.getDocument(name)) || {};
-    body += '<form method="post" class="panel form">' + csrfField(base.csrf);
+    body +=
+      '<form method="post" class="panel form" data-csrf="' +
+      esc(base.csrf) +
+      '">' +
+      csrfField(base.csrf);
     for (const [key, label] of Object.entries(PAGE_FIELDS[name])) {
       let value = get(doc, key);
       if (key === "socials")
@@ -90,130 +95,223 @@ export async function contentView(repos, name, base, message = "") {
           .join("\n");
       if (key === "why.points")
         value = (value || []).map((x) => x.title + " | " + x.text).join("\n");
-      body += input(key, label, value);
+      if (name === "settings" && ["logo", "defaultShareImage"].includes(key)) {
+        body +=
+          "<label>" +
+          esc(label) +
+          '<input type="text" name="' +
+          key +
+          '" id="' +
+          key +
+          '" value="' +
+          esc(value) +
+          '"><span class="upload-row"><input type="file" data-upload-for="' +
+          key +
+          '" data-folder="settings" accept="image/jpeg,image/png,image/webp,image/gif"><small data-upload-status></small></span></label>';
+      } else body += input(key, label, value);
     }
     body += '<button class="btn">Save changes</button></form>';
   } else if (name === "enquiries") {
-    const rows = (await repos.content.listCollection(name)).sort((a, b) =>
-      b.createdAt.localeCompare(a.createdAt),
+    body += enquiryTable(
+      await repos.content.listCollection(name),
+      base,
+      base.query,
     );
-    body +=
-      rows
-        .map(
-          (e) =>
-            '<form class="panel form" method="post">' +
-            csrfField(base.csrf) +
-            '<input type="hidden" name="id" value="' +
-            esc(e.id) +
-            '"><strong>' +
-            esc(e.name) +
-            " — " +
-            esc(e.packageName) +
-            "</strong><p>" +
-            esc(
-              [e.createdAt, e.phone, e.email, e.travelDate, e.size]
-                .filter(Boolean)
-                .join(" · "),
-            ) +
-            '</p><label>Status<select name="status">' +
-            ["new", "contacted", "closed"]
-              .map(
-                (s) =>
-                  "<option" +
-                  (e.status === s ? " selected" : "") +
-                  ">" +
-                  s +
-                  "</option>",
-              )
-              .join("") +
-            '</select></label><button class="btn">Update status</button></form>',
-        )
-        .join("") || "<p>No enquiries yet.</p>";
   } else {
     const rows = await repos.content.listCollection(name);
     const packages = await repos.packages.findAll();
-    for (const row of [...rows, {}]) {
-      const key = name === "faqs" ? row.question : row.id;
+    const compact = name === "gallery" || name === "faqs";
+    const route = "/admin/content/" + name;
+    const editKey = base.query?.get("edit");
+    const adding = base.query?.get("add") === "1";
+    const selected = rows.find(
+      (row) => (name === "faqs" ? row.question : row.id) === editKey,
+    );
+    if (compact && !adding && !selected) {
+      body =
+        '<div class="page-head"><h1>' +
+        esc(labels[name]) +
+        '</h1><a class="btn" href="' +
+        route +
+        '?add=1">+ Add ' +
+        (name === "gallery" ? "Gallery Image" : "FAQ") +
+        "</a></div>";
+      const headings =
+        name === "gallery"
+          ? ["Thumbnail", "Destination", "Caption", "ALT Text", "Actions"]
+          : ["S.No.", "Question", "Answer", "Actions"];
       body +=
-        '<form method="post" class="panel form" data-csrf="' +
-        esc(base.csrf) +
-        '">' +
-        csrfField(base.csrf) +
-        '<input type="hidden" name="key" value="' +
-        esc(key) +
-        '"><h2>' +
-        (key ? "Edit" : "Add") +
-        "</h2>";
-      if (name === "pages") {
+        '<div class="table-wrap"><table class="collection-table"><thead><tr>' +
+        headings.map((h) => '<th scope="col">' + h + "</th>").join("") +
+        "</tr></thead><tbody>";
+      body +=
+        rows
+          .map((row, index) => {
+            const key = name === "faqs" ? row.question : row.id;
+            const actions =
+              '<a class="btn btn-small btn-light" href="' +
+              route +
+              "?edit=" +
+              encodeURIComponent(key) +
+              '">Edit</a> ' +
+              '<form method="post" action="' +
+              route +
+              '" data-confirm="Delete this record?">' +
+              csrfField(base.csrf) +
+              '<input type="hidden" name="key" value="' +
+              esc(key) +
+              '"><button class="btn btn-danger btn-small" name="action" value="delete">Delete</button></form>';
+            const order =
+              name === "faqs"
+                ? '<form method="post" action="' +
+                  route +
+                  '">' +
+                  csrfField(base.csrf) +
+                  '<input type="hidden" name="key" value="' +
+                  esc(key) +
+                  '">' +
+                  (index > 0
+                    ? '<button class="btn btn-small btn-light" name="action" value="up" aria-label="Move FAQ up">↑</button>'
+                    : "") +
+                  (index < rows.length - 1
+                    ? '<button class="btn btn-small btn-light" name="action" value="down" aria-label="Move FAQ down">↓</button>'
+                    : "") +
+                  "</form>"
+                : "";
+            if (name === "faqs")
+              return (
+                "<tr><td>" +
+                (index + 1) +
+                "</td><td>" +
+                esc(row.question) +
+                '</td><td class="answer">' +
+                esc(row.answer) +
+                '</td><td class="actions">' +
+                actions +
+                order +
+                "</td></tr>"
+              );
+            const thumb =
+              row.image && image(row.image)
+                ? '<a href="' +
+                  esc(row.image) +
+                  '" target="_blank" rel="noopener noreferrer"><img class="gallery-thumb" loading="lazy" src="' +
+                  esc(row.image) +
+                  '" alt="' +
+                  esc(row.alt || row.caption) +
+                  '"></a>'
+                : "—";
+            const destination =
+              packages.find((p) => p.id === row.packageId)?.name ||
+              (row.packageId ? "Destination unavailable" : "General photo");
+            return (
+              "<tr><td>" +
+              thumb +
+              "</td><td>" +
+              esc(destination) +
+              "</td><td>" +
+              esc(row.caption) +
+              "</td><td>" +
+              esc(row.alt) +
+              '</td><td class="actions">' +
+              actions +
+              "</td></tr>"
+            );
+          })
+          .join("") ||
+        '<tr><td colspan="' + headings.length + '">No records yet.</td></tr>';
+      body += "</tbody></table></div>";
+    } else
+      for (const row of compact ? [adding ? {} : selected] : [...rows, {}]) {
+        const key = name === "faqs" ? row.question : row.id;
+        if (compact)
+          body += '<p><a href="' + route + '">← Back to list</a></p>';
         body +=
-          input("title", "Page title", row.title) +
-          input("slug", "URL slug", row.slug) +
-          input("summary", "Summary", row.summary) +
-          input("content", "Page content (HTML supported)", row.content) +
-          input("seoTitle", "SEO title", row.seoTitle) +
-          input("seoDescription", "SEO description", row.seoDescription);
+          '<form method="post" class="panel form" data-csrf="' +
+          esc(base.csrf) +
+          '">' +
+          csrfField(base.csrf) +
+          '<input type="hidden" name="key" value="' +
+          esc(key) +
+          '"><h2>' +
+          (key ? "Edit" : "Add") +
+          "</h2>";
+        if (name === "pages") {
+          body +=
+            input("title", "Page title", row.title) +
+            input("slug", "URL slug", row.slug) +
+            input("summary", "Summary", row.summary) +
+            '<label>Page content<textarea data-rich-editor id="page-content-' +
+            esc(row.id || "new") +
+            '" name="content" rows="10" maxlength="10000">' +
+            esc(row.content) +
+            "</textarea></label>" +
+            input("seoTitle", "SEO title", row.seoTitle) +
+            input("seoDescription", "SEO description", row.seoDescription);
+          body +=
+            '<label>Status<select name="status"><option value="draft"' +
+            (row.status === "draft" ? " selected" : "") +
+            '>Draft</option><option value="published"' +
+            (row.status !== "draft" ? " selected" : "") +
+            '>Published</option></select></label><label class="check"><input type="checkbox" name="noindex"' +
+            (row.noindex ? " checked" : "") +
+            '> Exclude from indexing</label><label class="check"><input type="checkbox" name="showInFooter"' +
+            (row.showInFooter ? " checked" : "") +
+            "> Link in website footer</label>";
+        } else if (name === "faqs")
+          body +=
+            input("question", "Question", row.question) +
+            input("answer", "Answer", row.answer);
+        else {
+          const fieldId = "image-" + (row.id || "new");
+          body +=
+            '<label>Destination<select name="packageId"><option value="">General photo</option>' +
+            packages
+              .map(
+                (p) =>
+                  '<option value="' +
+                  esc(p.id) +
+                  '"' +
+                  (row.packageId === p.id ? " selected" : "") +
+                  ">" +
+                  esc(p.name) +
+                  "</option>",
+              )
+              .join("") +
+            "</select></label>";
+          body +=
+            input("caption", "Caption", row.caption) +
+            input("alt", "Image ALT text", row.alt) +
+            '<label>Image URL<input id="' +
+            esc(fieldId) +
+            '" name="image" value="' +
+            esc(row.image) +
+            '"><span class="upload-row"><input type="file" data-upload-for="' +
+            esc(fieldId) +
+            '" data-folder="gallery" accept="image/jpeg,image/png,image/webp,image/gif"><small data-upload-status></small></span></label>';
+        }
         body +=
-          '<label>Status<select name="status"><option value="draft"' +
-          (row.status === "draft" ? " selected" : "") +
-          '>Draft</option><option value="published"' +
-          (row.status !== "draft" ? " selected" : "") +
-          '>Published</option></select></label><label class="check"><input type="checkbox" name="noindex"' +
-          (row.noindex ? " checked" : "") +
-          '> Exclude from indexing</label><label class="check"><input type="checkbox" name="showInFooter"' +
-          (row.showInFooter ? " checked" : "") +
-          "> Link in website footer</label>";
-      } else if (name === "faqs")
-        body +=
-          input("question", "Question", row.question) +
-          input("answer", "Answer", row.answer);
-      else {
-        const fieldId = "image-" + (row.id || "new");
-        body +=
-          '<label>Destination<select name="packageId"><option value="">General photo</option>' +
-          packages
-            .map(
-              (p) =>
-                '<option value="' +
-                esc(p.id) +
-                '"' +
-                (row.packageId === p.id ? " selected" : "") +
-                ">" +
-                esc(p.name) +
-                "</option>",
-            )
-            .join("") +
-          "</select></label>";
-        body +=
-          input("caption", "Caption", row.caption) +
-          input("alt", "Image ALT text", row.alt) +
-          '<label>Image URL<input id="' +
-          esc(fieldId) +
-          '" name="image" value="' +
-          esc(row.image) +
-          '"><span class="upload-row"><input type="file" data-upload-for="' +
-          esc(fieldId) +
-          '" data-folder="gallery" accept="image/jpeg,image/png,image/webp,image/gif"><small data-upload-status></small></span></label>';
+          (name === "pages"
+            ? '<button type="submit" class="btn btn-publish" name="action" value="save" data-status-submit>' +
+              (row.status === "draft"
+                ? "Save as draft"
+                : "Save &amp; publish") +
+              "</button>"
+            : '<button class="btn" name="action" value="save">Save</button>') +
+          (name === "pages" && key
+            ? '<button type="submit" class="btn btn-light" name="action" value="' +
+              (row.status === "published" ? "unpublish" : "publish") +
+              '">' +
+              (row.status === "published"
+                ? "Unpublish saved page"
+                : "Publish saved page") +
+              "</button>"
+            : "") +
+          (key && !compact
+            ? '<button class="btn btn-danger" name="action" value="delete">Delete</button>'
+            : "") +
+          "</form>";
       }
-      body +=
-        (name === "pages"
-          ? '<button type="submit" class="btn btn-publish" name="action" value="save" data-status-submit>' +
-            (row.status === "draft" ? "Save as draft" : "Save &amp; publish") +
-            "</button>"
-          : '<button class="btn" name="action" value="save">Save</button>') +
-        (name === "pages" && key
-          ? '<button type="submit" class="btn btn-light" name="action" value="' +
-            (row.status === "published" ? "unpublish" : "publish") +
-            '">' +
-            (row.status === "published"
-              ? "Unpublish saved page"
-              : "Publish saved page") +
-            "</button>"
-          : "") +
-        (key
-          ? '<button class="btn btn-danger" name="action" value="delete">Delete</button>'
-          : "") +
-        "</form>";
-    }
   }
   return layout({
     ...base,
@@ -222,12 +320,15 @@ export async function contentView(repos, name, base, message = "") {
     flash: message,
     body,
     scripts:
-      name === "gallery"
-        ? adminScripts("editor-common.js", "content-form.js")
-        : "",
+      name === "pages"
+        ? adminScripts("ckeditor.js", "editor-common.js", "content-form.js")
+        : ["gallery", "settings"].includes(name)
+          ? adminScripts("editor-common.js", "content-form.js")
+          : "",
   });
 }
-export async function saveContent(repos, name, form) {
+export async function saveContent(repos, name, form, user) {
+  if (name === "enquiries") return saveEnquiry(repos, form, user);
   if (PAGE_FIELDS[name]) {
     const doc = await repos.content.getDocument(name);
     if (!doc) throw new Error("Seed website content first.");
@@ -259,21 +360,22 @@ export async function saveContent(repos, name, form) {
     return;
   }
   const rows = await repos.content.listCollection(name);
-  if (name === "enquiries") {
-    const row = rows.find((e) => e.id === form.id);
-    if (!row || !["new", "contacted", "closed"].includes(form.status))
-      throw new Error("Invalid enquiry or status.");
-    await repos.content.saveCollection(
-      name,
-      [{ ...row, status: form.status }],
-      { overwrite: true },
-    );
-    return;
-  }
   const keyField = name === "faqs" ? "question" : "id";
   const key = text(form.key);
   if (key && !rows.some((r) => r[keyField] === key))
     throw new Error("Record does not exist.");
+  if (name === "faqs" && ["up", "down"].includes(form.action)) {
+    const index = rows.findIndex((row) => row.question === key);
+    const nextIndex = index + (form.action === "up" ? -1 : 1);
+    if (index < 0 || nextIndex < 0 || nextIndex >= rows.length)
+      throw new Error("Invalid FAQ order.");
+    [rows[index], rows[nextIndex]] = [rows[nextIndex], rows[index]];
+    await repos.content.saveCollection(name, rows, {
+      keyField,
+      overwrite: true,
+    });
+    return;
+  }
   if (form.action === "delete") {
     if (!key) throw new Error("No record to delete.");
     await repos.content.deleteItem(name, key);

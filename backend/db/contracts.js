@@ -51,6 +51,7 @@
  * content  (website documents and collections)
  *   listCollection(name)              -> object[]          (original order)
  *   saveCollection(name, items, { keyField, overwrite }) -> { inserted, updated, skipped }
+ *   updateEnquiry(id, patch, event)   -> boolean (atomic append)
  *   deleteCollection(name)            -> number
  *   getDocument(name)                 -> object | null
  *   saveDocument(name, object, { overwrite }) -> "inserted" | "updated" | "skipped"
@@ -90,6 +91,7 @@ const REQUIRED = {
   content: [
     "listCollection",
     "saveCollection",
+    "updateEnquiry",
     "deleteCollection",
     "deleteItem",
     "getDocument",

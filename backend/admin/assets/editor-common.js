@@ -26,6 +26,20 @@ window.HKAdmin = (function () {
   // <input type="file" data-upload-for="fieldId" data-folder="packages"> fills the text field with the uploaded URL.
   function bindUploads(form) {
     var csrf = form.dataset.csrf;
+    form.addEventListener(
+      "submit",
+      function (event) {
+        if (
+          form.querySelector(
+            '[data-upload-state="pending"], [data-upload-state="failed"]',
+          )
+        ) {
+          event.preventDefault();
+          alert("Please complete or retry the image upload before saving.");
+        }
+      },
+      true,
+    );
     form
       .querySelectorAll("input[type=file][data-upload-for]")
       .forEach(function (input) {
@@ -36,6 +50,9 @@ window.HKAdmin = (function () {
           var status = input.parentElement.querySelector(
             "[data-upload-status]",
           );
+          if (!target || !status) return;
+          input.dataset.uploadState = "pending";
+          input.disabled = true;
           status.textContent = "Uploading...";
           try {
             target.value = await upload(
@@ -43,9 +60,14 @@ window.HKAdmin = (function () {
               input.dataset.folder || "blogs",
               csrf,
             );
+            input.dataset.uploadState = "done";
             status.textContent = "Uploaded.";
           } catch (error) {
+            input.dataset.uploadState = "failed";
             status.textContent = error.message;
+          } finally {
+            input.disabled = false;
+            input.value = "";
           }
         });
       });
@@ -104,9 +126,18 @@ window.HKAdmin = (function () {
       ],
     })
       .then(function (editor) {
-        form.addEventListener("submit", function () {
-          editor.updateSourceElement();
-        });
+        form.addEventListener(
+          "submit",
+          function (event) {
+            if (editor.plugins.get("PendingActions").hasAny) {
+              event.preventDefault();
+              alert("Please wait for the editor image upload to finish.");
+              return;
+            }
+            editor.updateSourceElement();
+          },
+          true,
+        );
         return editor;
       })
       .catch(function (error) {

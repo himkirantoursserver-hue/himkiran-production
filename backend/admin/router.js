@@ -74,7 +74,9 @@ export async function handleAdmin(req, res) {
     const repos = await getRepositories();
     if (await handlePasswordRecovery(req, res, repos, url, pathname)) return;
     const session = readSession(req);
-    const sessionUser = session ? await repos.users.findById(session.uid) : null;
+    const sessionUser = session
+      ? await repos.users.findById(session.uid)
+      : null;
     const sessionValid = sessionMatchesUser(session, sessionUser);
 
     // ----- login / logout -----
@@ -82,7 +84,17 @@ export async function handleAdmin(req, res) {
       if (method === "GET") {
         return sessionValid
           ? redirect(res, "/admin")
-          : sendHtml(res, 200, loginView({ notice: url.searchParams.get("reset") === "success" ? "Password updated. Sign in with your new password." : "" }), session ? { "Set-Cookie": clearSessionCookie(req) } : {});
+          : sendHtml(
+              res,
+              200,
+              loginView({
+                notice:
+                  url.searchParams.get("reset") === "success"
+                    ? "Password updated. Sign in with your new password."
+                    : "",
+              }),
+              session ? { "Set-Cookie": clearSessionCookie(req) } : {},
+            );
       }
       if (method === "POST") {
         if (!isSameOrigin(req))
@@ -125,7 +137,7 @@ export async function handleAdmin(req, res) {
       return sendJson(res, 401, { error: "Please log in again." });
     }
     const csrf = session.csrf;
-    const base = { user, csrf };
+    const base = { user, csrf, query: url.searchParams };
 
     if (method === "POST") {
       if (!isSameOrigin(req))
@@ -219,12 +231,21 @@ export async function handleAdmin(req, res) {
     if (contentMatch && contentExists(contentMatch[1])) {
       const name = contentMatch[1];
       if (method === "GET")
-        return sendHtml(res, 200, await contentView(repos, name, base));
+        return sendHtml(
+          res,
+          200,
+          await contentView(
+            repos,
+            name,
+            base,
+            url.searchParams.get("saved") === "1" ? "Saved." : "",
+          ),
+        );
       if (method === "POST") {
         const form = await readCheckedForm();
         if (!form) return;
         try {
-          await saveContent(repos, name, form);
+          await saveContent(repos, name, form, user);
         } catch (error) {
           return sendHtml(
             res,
@@ -232,12 +253,15 @@ export async function handleAdmin(req, res) {
             await contentView(repos, name, base, error.message),
           );
         }
-        if (name !== "enquiries") return publishChange("/admin?msg=published");
-        return sendHtml(
-          res,
-          200,
-          await contentView(repos, name, base, "Saved."),
-        );
+        if (name !== "enquiries")
+          return publishChange(
+            ["gallery", "faqs"].includes(name)
+              ? pathname + "?saved=1"
+              : "/admin?msg=published",
+          );
+        const target = new URLSearchParams(url.searchParams);
+        target.set("saved", "1");
+        return redirect(res, pathname + "?" + target);
       }
     }
 

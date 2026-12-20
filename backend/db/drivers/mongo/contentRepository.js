@@ -42,6 +42,22 @@ export function createContentRepository(db) {
       return result;
     },
 
+    async updateEnquiry(id, update, event) {
+      const result = await items.updateOne(
+        { _id: "enquiries:" + id, collection: "enquiries" },
+        {
+          $set: Object.fromEntries(
+            Object.entries(update).map(([key, value]) => [
+              "data." + key,
+              value,
+            ]),
+          ),
+          $push: { "data.history": event },
+        },
+      );
+      return result.matchedCount === 1;
+    },
+
     async deleteItem(name, key) {
       return (
         (await items.deleteOne({ _id: name + ":" + key })).deletedCount > 0

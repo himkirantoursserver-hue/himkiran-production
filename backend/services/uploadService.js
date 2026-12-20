@@ -21,7 +21,13 @@ function detectImage(bytes) {
 export const MAX_UPLOAD_BYTES = MAX_BYTES;
 
 // Uploads an image to ImageKit (folder /blogs or /packages) and returns its public URL.
-export const UPLOAD_FOLDERS = ["blogs", "packages", "gallery"];
+export const UPLOAD_FOLDERS = [
+  "blogs",
+  "packages",
+  "gallery",
+  "pages",
+  "settings",
+];
 
 export async function uploadImage(bytes, originalName, folder = "blogs") {
   const privateKey = process.env.IMAGEKIT_PRIVATE_KEY;
@@ -74,7 +80,11 @@ export async function uploadImage(bytes, originalName, folder = "blogs") {
     },
   );
   const body = await response.json().catch(() => ({}));
-  if (!response.ok || !body.url) {
+  if (
+    !response.ok ||
+    typeof body.url !== "string" ||
+    !/^https:\/\/[^\s]+$/.test(body.url)
+  ) {
     console.error(
       "ImageKit upload failed:",
       response.status,

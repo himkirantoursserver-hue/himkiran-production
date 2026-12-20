@@ -98,6 +98,7 @@ export function loginView({ error = "", email = "", notice = "" } = {}) {
   <a href="/admin/forgot-password">Forgot password?</a>
   <button type="submit" class="btn">Sign in</button>
 </form>
+<script src="${adminAssetUrl("admin.js")}"></script>
 </body></html>`;
 }
 
