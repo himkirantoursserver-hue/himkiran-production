@@ -1,8 +1,8 @@
 import React, { useRef, useState } from "react";
-import { home, settings, slides, tripUrl } from "../../content.js";
+import { useSite, tripUrl } from "../../content.js";
 import { event } from "../../tracking.js";
 const num = (i) => String(i + 1).padStart(2, "0");
-function wa(p) {
+function wa(p, settings) {
   return (
     "https://wa.me/" +
     settings.whatsapp.replace(/\D/g, "") +
@@ -13,6 +13,7 @@ function wa(p) {
   );
 }
 export default function DestinationHero({ select, explore, heading }) {
+  const { home, settings, slides } = useSite();
   const [i, set] = useState(0),
     touch = useRef(null),
     p = slides[i];
@@ -86,7 +87,7 @@ export default function DestinationHero({ select, explore, heading }) {
           {explore ? null : settings.whatsapp ? (
             <a
               className="textlink"
-              href={wa(p)}
+              href={wa(p, settings)}
               onClick={() => event("whatsapp_click", { package_id: p.id })}
             >
               WhatsApp

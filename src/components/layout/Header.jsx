@@ -1,7 +1,8 @@
 import React, { useState } from "react";
-import { settings } from "../../content.js";
+import { useSite } from "../../content.js";
 
 export default function Header({ path }) {
+  const { settings } = useSite();
   const [open, setOpen] = useState(false);
 
   return (

@@ -1,11 +1,13 @@
 import React from "react";
 import { ik } from "../imagekit.js";
-import { destinationsPage as copy, trips } from "../content.js";
+import { useSite } from "../content.js";
 import BannerSlider from "../components/sections/BannerSlider.jsx";
 import DestinationListing from "../components/sections/DestinationListing.jsx";
 import WhyChooseHimkiran from "../components/sections/WhyChooseHimkiran.jsx";
 
 export default function DestinationsPage({ page = 1, onPage }) {
+  const { destinationsPage: copy, trips } = useSite();
+  const why = copy.why || {};
   return (
     <>
       <h1 className="dk-page-title">{copy.listingTitle}</h1>
@@ -20,11 +22,11 @@ export default function DestinationsPage({ page = 1, onPage }) {
       />
 
       <WhyChooseHimkiran
-        content={copy.why}
+        content={why}
         image={
-          copy.why.image
-            ? { cover: ik(copy.why.image, 880), imageAlt: copy.why.imageAlt }
-            : trips.find((trip) => trip.id === copy.why.imagePackageId)
+          why.image
+            ? { cover: ik(why.image, 880), imageAlt: why.imageAlt }
+            : trips.find((trip) => trip.id === why.imagePackageId)
         }
       />
     </>

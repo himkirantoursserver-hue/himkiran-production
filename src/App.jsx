@@ -17,20 +17,9 @@ import DestinationsPage from "./pages/DestinationsPage.jsx";
 import { event } from "./tracking.js";
 import "./blogContent.css";
 import React, { useEffect, useRef, useState } from "react";
-import {
-  home,
-  settings,
-  trips,
-  slides,
-  blogs,
-  photos,
-  faq,
-  tripUrl,
-  blogUrl,
-  enquiryUrl,
-  route,
-} from "./content.js";
+import { useSite, tripUrl, blogUrl, enquiryUrl } from "./content.js";
 function Catalogue() {
+  const { home, trips } = useSite();
   const [filter, set] = useState("All");
   const [page, setPage] = useState(1);
   const pagination = paginatePackages(
@@ -109,6 +98,7 @@ function Catalogue() {
   );
 }
 function Gallery({ standalone = false }) {
+  const { home, trips, photos } = useSite();
   const dialog = useRef(null);
   const [category, setCategory] = useState("");
   const [activeId, setActiveId] = useState(null);
@@ -218,6 +208,7 @@ function Gallery({ standalone = false }) {
   );
 }
 function Homepage() {
+  const { home, trips, faq } = useSite();
   const [chosen, select] = useState(trips[0]?.id || "");
   useEffect(() => {
     const q = new URLSearchParams(location.search).get("package");
@@ -263,6 +254,7 @@ function Homepage() {
   );
 }
 function Detail({ page }) {
+  const { trips } = useSite();
   const blog = page.item;
   const related = trips.find((trip) => trip.id === blog.packageId);
   const banner = blog.featuredImage || related?.banner || related?.cover;
@@ -309,6 +301,7 @@ function Detail({ page }) {
 }
 
 function HomeBlogs() {
+  const { home, blogs, trips } = useSite();
   const latest = [...blogs]
     .sort((a, b) =>
       String(b.createdAt || "").localeCompare(String(a.createdAt || "")),
@@ -361,6 +354,7 @@ function HomeBlogs() {
   );
 }
 function BlogIndex() {
+  const { blogs, trips } = useSite();
   return (
     <section className="pad guides">
       <h1>Blogs</h1>
@@ -384,6 +378,7 @@ function BlogIndex() {
   );
 }
 export default function App({ path }) {
+  const { route, settings } = useSite();
   const [activePath, setActivePath] = useState(path);
   const page = route(activePath);
   useEffect(() => {

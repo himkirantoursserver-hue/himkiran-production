@@ -1,14 +1,6 @@
 // src/components/layout/Footer.jsx
 import React from "react";
-import {
-  settings,
-  trips,
-  blogs,
-  pages,
-  pageUrl,
-  tripUrl,
-  blogUrl,
-} from "../../content.js";
+import { useSite, pageUrl, tripUrl, blogUrl } from "../../content.js";
 import { event } from "../../tracking.js";
 import FloatingContact, {
   PHONE_PATH,
@@ -17,6 +9,7 @@ import FloatingContact, {
 import { configuredSocials } from "../../../shared/socialLinks.js";
 import { SocialIcon } from "./FooterIcons.jsx";
 export default function Footer() {
+  const { settings, trips, blogs, pages } = useSite();
   const socials = configuredSocials(settings.socials);
   const phone = String(settings.phone || "").trim();
   const phoneDigits = phone.replace(/\D/g, "");

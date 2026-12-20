@@ -4,7 +4,10 @@ import path from "node:path";
 import { destinationPagePaths } from "../../shared/packagePagination.js";
 export const documents = ["settings", "homepage", "destinationsPage"];
 export const collections = ["gallery", "faqs", "itineraries", "pages"];
-export async function loadSiteSnapshot(repos) {
+export async function loadSiteSnapshot(
+  repos,
+  { includeItineraries = true } = {},
+) {
   const result = {};
   for (const name of documents) {
     const value = await repos.content.getDocument(name);
@@ -15,7 +18,10 @@ export async function loadSiteSnapshot(repos) {
     result[name] = value;
   }
   for (const name of collections)
-    result[name] = await repos.content.listCollection(name);
+    result[name] =
+      name === "itineraries" && !includeItineraries
+        ? []
+        : await repos.content.listCollection(name);
   result.packages = (await repos.packages.findAll()).filter(
     (p) => p.status === "published",
   );

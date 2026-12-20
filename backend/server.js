@@ -1,6 +1,6 @@
 // backend/server.js - starts the backend.
 //
-//   npm start             production: API + admin + built website, on PORT (default 4173)
+//   npm start             production: API + admin + SSR website, on PORT (default 4173)
 //   npm run dev:server    development: API + admin only, on PORT (default 4000);
 //                         run `npm run dev` next to it for the website (Vite proxies /api and /admin here)
 import "./loadEnv.js";
@@ -20,7 +20,7 @@ server.listen(port, () => {
       : `Server running at http://localhost:${port}`,
   );
   console.log(
-    "Routes: " + routeNames().join(", ") + (apiOnly ? "" : ", website (dist)"),
+    "Routes: " + routeNames().join(", ") + (apiOnly ? "" : ", website (SSR)"),
   );
 });
 

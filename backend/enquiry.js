@@ -2,8 +2,6 @@
 import "./loadEnv.js";
 import { randomUUID } from "node:crypto";
 import { getRepositories } from "./db/index.js";
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import {
   adminRecipient,
   isTestMode,
@@ -74,23 +72,10 @@ function readJson(req) {
   });
 }
 
-async function findTrip(id) {
-  if (process.argv.includes("--api-only")) {
-    const repo = await getRepositories();
-    const row = await repo.packages.findById(id);
-    return row?.status === "published" ? row : null;
-  }
-  try {
-    const manifest = JSON.parse(
-      await readFile(path.resolve("dist/site-manifest.json"), "utf8"),
-    );
-    return manifest.records.find(
-      (p) => p.key.startsWith("package:") && p.id === id,
-    );
-  } catch (error) {
-    if (error.code !== "ENOENT") throw error;
-    return null;
-  }
+export async function findTrip(id, repos) {
+  const repo = repos || (await getRepositories());
+  const row = await repo.packages.findById(id);
+  return row?.status === "published" ? row : null;
 }
 
 const text = (value, max) =>

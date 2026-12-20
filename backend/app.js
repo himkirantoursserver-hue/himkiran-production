@@ -24,6 +24,16 @@ const ROUTES = [
     handle: (req, res) => json(res, 200, { ok: true }),
   },
   {
+    name: "Public website content (development)",
+    test: (p) => p === "/api/site-content",
+    handle: async (req, res) => {
+      if (req.method !== "GET")
+        return json(res, 405, { error: "Method not allowed" });
+      const { runtimeContent } = await import("./services/runtimeContent.js");
+      return json(res, 200, (await runtimeContent.get()).snapshot);
+    },
+  },
+  {
     name: "Enquiry form (sends e-mail)",
     test: (p) => p === "/api/enquiry",
     handle: async (req, res) => {
@@ -48,6 +58,8 @@ export function createApp({ serveSite = true } = {}) {
         new URL(req.url, "http://localhost").pathname,
       );
 
+      if (serveSite && pathname === "/api/site-content")
+        return json(res, 404, { error: "Not found" });
       const route = ROUTES.find((r) => r.test(pathname));
       if (route) return await route.handle(req, res);
 

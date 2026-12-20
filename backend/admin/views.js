@@ -17,12 +17,12 @@ const FLASH = {
   "package-created": "Package created.",
   "package-updated": "Package updated.",
   "package-deleted": "Package deleted.",
-  published: "Site published. The new build is live.",
+  published: "Changes saved. Website content and SEO refreshed.",
   "content-published":
     "Content published successfully. Website and SEO updated.",
   "content-unpublished": "Content moved to draft. Website and SEO updated.",
   "publish-failed":
-    "Changes saved in the database, but publishing failed or was busy. Check server logs and retry Publish site.",
+    "Changes saved in the database, but the website cache could not refresh. The last available content may still be displayed. Retry Refresh website.",
 };
 export const flashMessage = (key) => FLASH[key] || "";
 
@@ -65,9 +65,9 @@ export function layout({
 <header class="workspace-header">
   <button class="sidebar-toggle btn btn-light" type="button" aria-controls="admin-sidebar" aria-expanded="false" aria-label="Toggle navigation">Menu</button>
   <span class="workspace-title">${esc(title)}</span>
-  <form method="post" action="/admin/publish" data-busy="Publishing…">
+  <form method="post" action="/admin/publish" data-busy="Refreshing…">
     <input type="hidden" name="_csrf" value="${esc(csrf)}">
-    <button type="submit" class="btn btn-publish">Publish website</button>
+    <button type="submit" class="btn btn-publish">Refresh website</button>
   </form>
 </header>
 <main class="container">
@@ -137,9 +137,9 @@ export function dashboardView({ user, csrf, flash, stats, publish }) {
   ${card("Gallery photos", stats.gallery, "/admin/content/gallery")}
   ${card("FAQs", stats.faqs, "/admin/content/faqs")}
 </section>
-<section class="panel"><h2>Publish website</h2><p>Publish database changes and refresh all public pages, sitemap and SEO together.</p>
-<form method="post" action="/admin/publish"><input type="hidden" name="_csrf" value="${esc(csrf)}"><button class="btn" ${publish?.running ? "disabled" : ""}>Publish site</button></form>
-${publish?.last ? `<p>Last publish: ${publish.last.ok ? "Successful" : "Failed — previous site retained"} · ${esc(publish.last.at)}</p>` : ""}
+<section class="panel"><h2>Website status</h2><p>Published content is updated automatically from the database. Use Refresh website only to retry or clear the cached content.</p>
+<form method="post" action="/admin/publish"><input type="hidden" name="_csrf" value="${esc(csrf)}"><button class="btn" ${publish?.running ? "disabled" : ""}>Refresh website</button></form>
+${publish?.last ? `<p>Last refresh: ${publish.last.ok ? "Successful" : "Failed — last available content may remain"} · ${esc(publish.last.at)}</p>` : ""}
 </section>`,
   });
 }

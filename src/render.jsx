@@ -1,17 +1,18 @@
 import React from "react";
 import { renderToString } from "react-dom/server";
 import App from "./App.jsx";
-export {
-  settings,
-  trips,
-  blogs,
-  pages,
+import {
+  SiteContext,
+  createSiteContent,
   pageUrl,
-  staticRoutes,
-  route,
   tripUrl,
   blogUrl,
 } from "./content.js";
-export function render(path) {
-  return renderToString(<App path={path} />);
+export { createSiteContent, pageUrl, tripUrl, blogUrl };
+export function render(path, site) {
+  return renderToString(
+    <SiteContext.Provider value={site}>
+      <App path={path} />
+    </SiteContext.Provider>,
+  );
 }

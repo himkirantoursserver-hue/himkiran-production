@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
-import { trips, settings } from "../content.js";
+import { useSite } from "../content.js";
 import Contact from "../components/sections/Contact.jsx";
 
 export default function ContactPage() {
+  const { trips, settings } = useSite();
   const [chosen, select] = useState("");
   useEffect(() => {
     const slug = new URLSearchParams(location.search).get("package");

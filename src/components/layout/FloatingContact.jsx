@@ -1,6 +1,6 @@
 // src/components/layout/FloatingContact.jsx
 import React from "react";
-import { settings } from "../../content.js";
+import { useSite } from "../../content.js";
 import { event } from "../../tracking.js";
 import "./FloatingContact.css";
 
@@ -12,6 +12,7 @@ export const PHONE_PATH =
 const digits = (value) => String(value || "").replace(/\D/g, "");
 
 export default function FloatingContact() {
+  const { settings } = useSite();
   const whatsapp = digits(settings.whatsapp);
   // Uses settings.phone; falls back to the WhatsApp number if no phone is set.
   const phone = digits(settings.phone) || whatsapp;

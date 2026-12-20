@@ -16,7 +16,7 @@ test("admin layout and login use matching versioned assets", () => {
   });
   assert.match(html, /class="admin-shell"/);
   assert.match(html, /class="sidebar"/);
-  assert.match(html, /Publish website/);
+  assert.match(html, /Refresh website/);
   assert.ok(html.includes(adminAssetUrl("admin.css")));
   assert.ok(html.includes(adminAssetUrl("admin.js")));
   assert.ok(loginView().includes(adminAssetUrl("admin.css")));

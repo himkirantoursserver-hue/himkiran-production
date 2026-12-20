@@ -1,10 +1,11 @@
 // src/pages/PackageDetailPage.jsx
 import React from "react";
-import { enquiryUrl, settings, tripUrl } from "../content.js";
+import { enquiryUrl, useSite, tripUrl } from "../content.js";
 import { event } from "../tracking.js";
 import "./PackageDetailPage.css";
 
 export default function PackageDetailPage({ trip }) {
+  const { settings } = useSite();
   const title = trip.title || trip.name;
   const phone = String(settings.whatsapp || "")
     .trim()

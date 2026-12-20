@@ -1,9 +1,10 @@
 // src/components/sections/Contact.jsx
 import React, { useState } from "react";
-import { home, trips } from "../../content.js";
+import { useSite } from "../../content.js";
 import { event } from "../../tracking.js";
 
 export default function Contact({ chosen, select, standalone = false }) {
+  const { home, trips } = useSite();
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [sending, setSending] = useState(false);
