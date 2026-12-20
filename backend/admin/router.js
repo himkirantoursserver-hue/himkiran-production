@@ -255,7 +255,7 @@ export async function handleAdmin(req, res) {
         }
         if (name !== "enquiries")
           return publishChange(
-            ["gallery", "faqs"].includes(name)
+            ["gallery", "faqs", "homepage", "destinationsPage"].includes(name)
               ? pathname + "?saved=1"
               : "/admin?msg=published",
           );

@@ -60,6 +60,7 @@ window.HKAdmin = (function () {
               input.dataset.folder || "blogs",
               csrf,
             );
+            target.dispatchEvent(new Event("input", { bubbles: true }));
             input.dataset.uploadState = "done";
             status.textContent = "Uploaded.";
           } catch (error) {

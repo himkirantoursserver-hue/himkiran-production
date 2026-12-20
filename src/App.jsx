@@ -1,3 +1,5 @@
+import CardImage from "./components/cards/CardImage.jsx";
+import { ik } from "./imagekit.js";
 // src/App.jsx
 import PackagePagination from "./components/PackagePagination.jsx";
 import {
@@ -51,7 +53,9 @@ function Catalogue() {
     >
       <div className="sectionhead">
         <div>
-          <span className="label">The route collection</span>
+          <span className="label">
+            {home.packagesLabel ?? "The route collection"}
+          </span>
           <h2>{home.packagesTitle}</h2>
         </div>
         <div className="filters">
@@ -220,19 +224,29 @@ function Homepage() {
     if (trips.some((p) => p.id === q)) select(q);
   }, []);
   const intro = trips.find((p) => p.id === home.introPhotoId);
+  const introImage = home.introImage ? ik(home.introImage, 880) : intro?.cover;
   return (
     <>
       <DestinationHero select={select} />
       <Catalogue />
       <section className="intro">
-        {intro && <img loading="lazy" src={intro.cover} alt={intro.imageAlt} />}
+        {introImage && (
+          <img
+            loading="lazy"
+            src={introImage}
+            alt={home.introImageAlt ?? intro?.imageAlt ?? ""}
+          />
+        )}
         <div>
-          <span className="label">Himkiran Expeditions</span>
+          <span className="label">
+            {home.introLabel ?? "Himkiran Expeditions"}
+          </span>
           <h2>{home.introTitle}</h2>
           <p>{home.introText}</p>
         </div>
       </section>
       <Gallery />
+      <HomeBlogs />
       <section className="pad faq">
         <h2>{home.faqTitle}</h2>
         <div>
@@ -294,6 +308,58 @@ function Detail({ page }) {
   );
 }
 
+function HomeBlogs() {
+  const latest = [...blogs]
+    .sort((a, b) =>
+      String(b.createdAt || "").localeCompare(String(a.createdAt || "")),
+    )
+    .slice(0, 4);
+  if (!latest.length) return null;
+  return (
+    <section className="pad home-blogs" id="home-blogs">
+      <div className="sectionhead">
+        <h2>{home.journalTitle ?? "Before you go"}</h2>
+        <a className="textlink" href="/blogs/">
+          View all blogs
+        </a>
+      </div>
+      <div className="home-blog-grid">
+        {latest.map((blog) => {
+          const related = trips.find((trip) => trip.id === blog.packageId);
+          const cover = blog.featuredImage || related?.cover || related?.banner;
+          return (
+            <article className="home-blog-card" key={blog.slug}>
+              <a href={blogUrl(blog)} aria-label={blog.title}>
+                <CardImage
+                  key={cover}
+                  src={cover}
+                  alt={
+                    blog.featuredImage
+                      ? blog.featuredImageAlt
+                      : related?.imageAlt
+                  }
+                />
+              </a>
+              <div className="home-blog-body">
+                <h3>
+                  <a href={blogUrl(blog)}>{blog.title}</a>
+                </h3>
+                <p>{blog.summary}</p>
+                <a
+                  className="textlink"
+                  href={blogUrl(blog)}
+                  aria-label={"Read more: " + blog.title}
+                >
+                  Read more
+                </a>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
 function BlogIndex() {
   return (
     <section className="pad guides">

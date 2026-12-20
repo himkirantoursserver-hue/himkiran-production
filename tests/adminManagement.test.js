@@ -275,5 +275,6 @@ test("settings and website page editor have authenticated ImageKit upload contro
   assert.match(pages, /ckeditor\.js/);
   assert.match(pages, /content-form\.js/);
   const homepage = await contentView(repos, "homepage", base);
-  assert.match(homepage, /Introduction image package ID/); // ADM-06 explicitly on hold.
+  assert.match(homepage, /Edit Introduction/);
+  assert.doesNotMatch(homepage, /Introduction image package ID/);
 });

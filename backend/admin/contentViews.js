@@ -1,32 +1,14 @@
+import {
+  isSectionPage,
+  sectionCards,
+  saveSection,
+} from "./sectionManagement.js";
 import { enquiryTable, saveEnquiry } from "./enquiryManagement.js";
 import { adminScripts } from "./assetBundle.js";
 import { sanitizeContent, slugify } from "../services/blogService.js";
 import { randomUUID } from "node:crypto";
 import { esc, layout } from "./views.js";
 const PAGE_FIELDS = {
-  homepage: {
-    title: "SEO title",
-    description: "SEO description",
-    indexTitle: "Index heading",
-    packagesTitle: "Packages heading",
-    introTitle: "Introduction heading",
-    introText: "Introduction",
-    introPhotoId: "Introduction image package ID",
-    galleryTitle: "Gallery heading",
-    journalTitle: "Blog heading",
-    faqTitle: "FAQ heading",
-    enquiryTitle: "Enquiry heading",
-  },
-  destinationsPage: {
-    title: "SEO title",
-    description: "SEO description",
-    listingTitle: "Listing heading",
-    heroTitle: "Hero heading",
-    heroDescription: "Hero description",
-    "why.title": "Why choose us heading",
-    "why.imagePackageId": "Image package ID",
-    "why.points": "Why choose us points (title | description per line)",
-  },
   settings: {
     brand: "Business name",
     phone: "Phone",
@@ -80,7 +62,9 @@ const image = (v) => !v || /^(https:\/\/[^\s]+|\/images\/[\w./-]+)$/.test(v);
 export const contentExists = (name) => Object.hasOwn(labels, name);
 export async function contentView(repos, name, base, message = "") {
   let body = "<h1>" + esc(labels[name]) + "</h1>";
-  if (PAGE_FIELDS[name]) {
+  if (isSectionPage(name)) {
+    body += await sectionCards(repos, name, base);
+  } else if (PAGE_FIELDS[name]) {
     const doc = (await repos.content.getDocument(name)) || {};
     body +=
       '<form method="post" class="panel form" data-csrf="' +
@@ -322,13 +306,14 @@ export async function contentView(repos, name, base, message = "") {
     scripts:
       name === "pages"
         ? adminScripts("ckeditor.js", "editor-common.js", "content-form.js")
-        : ["gallery", "settings"].includes(name)
+        : ["gallery", "settings", "homepage", "destinationsPage"].includes(name)
           ? adminScripts("editor-common.js", "content-form.js")
           : "",
   });
 }
 export async function saveContent(repos, name, form, user) {
   if (name === "enquiries") return saveEnquiry(repos, form, user);
+  if (isSectionPage(name)) return saveSection(repos, name, form);
   if (PAGE_FIELDS[name]) {
     const doc = await repos.content.getDocument(name);
     if (!doc) throw new Error("Seed website content first.");
@@ -403,7 +388,7 @@ export async function saveContent(repos, name, form, user) {
   if (name === "pages") {
     const existing = rows.find((r) => r.id === key);
     const title = text(form.title, 200),
-      slug = text(form.slug, 80) || slugify(title);
+      slug = text(form.slug, 80) || existing?.slug || slugify(title);
     if (!title || !/^([a-z0-9]+-)*[a-z0-9]+$/.test(slug))
       throw new Error("A title and valid lowercase slug are required.");
     if (rows.some((r) => r.slug === slug && r.id !== key))

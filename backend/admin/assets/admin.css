@@ -618,3 +618,120 @@ code {
   background: white;
   color: var(--ink);
 }
+
+.section-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+.section-card {
+  min-width: 0;
+  margin: 0;
+}
+.section-card-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.section-card-heading h2 {
+  margin: 0;
+}
+.section-card dl {
+  margin: 16px 0 0;
+}
+.section-card dt {
+  font-size: 0.85rem;
+  color: #64736c;
+  font-weight: 600;
+  margin-top: 12px;
+}
+.section-card dd {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.section-card dd ol {
+  padding-left: 20px;
+  white-space: normal;
+}
+.section-card dd p {
+  margin: 4px 0 12px;
+}
+.section-edit {
+  grid-column: 1/-1;
+}
+.section-thumb {
+  display: block;
+  max-width: 240px;
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  border-radius: 6px;
+  margin: 8px 0;
+}
+.section-thumb[hidden],
+[data-section-image] [hidden] {
+  display: none !important;
+}
+.section-form-actions,
+.point-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.section-point {
+  border: 1px solid #d6dcd5;
+  border-radius: 8px;
+  padding: 12px;
+  margin: 12px 0;
+}
+.icon-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #d6dcd5;
+  border-radius: 7px;
+  color: #143c32;
+  background: white;
+  cursor: pointer;
+  vertical-align: middle;
+  text-decoration: none;
+}
+.icon-action:hover,
+.icon-action:focus-visible {
+  background: #e8efe9;
+}
+.whatsapp-action {
+  color: #16774a;
+}
+.enquiry-actions {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 120px;
+}
+.enquiry-actions details {
+  display: contents;
+}
+.enquiry-actions details[open] {
+  display: block;
+  flex-basis: 100%;
+  min-width: 220px;
+}
+.enquiry-actions summary {
+  list-style: none;
+}
+.enquiry-actions summary::-webkit-details-marker {
+  display: none;
+}
+@media (max-width: 760px) {
+  .section-cards {
+    grid-template-columns: 1fr;
+  }
+}

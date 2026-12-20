@@ -1,3 +1,4 @@
+import { actionIcon } from "./actionIcons.js";
 export const ENQUIRY_STATUSES = Object.freeze({
   new: "New Enquiry",
   connected: "Connected",
@@ -131,11 +132,15 @@ function contactLinks(phone) {
     digits.length === 10 && !raw.startsWith("+") ? "91" + digits : digits;
   const tel = raw.startsWith("+") ? "+" + digits : digits;
   return (
-    '<div><a href="tel:' +
+    '<a class="icon-action" aria-label="Call customer" title="Call customer" href="tel:' +
     tel +
-    '">Call</a> · <a target="_blank" rel="noopener noreferrer" href="https://wa.me/' +
+    '">' +
+    actionIcon("call") +
+    '</a><a class="icon-action whatsapp-action" aria-label="WhatsApp customer" title="WhatsApp customer" target="_blank" rel="noopener noreferrer" href="https://wa.me/' +
     international +
-    '">WhatsApp</a></div>'
+    '">' +
+    actionIcon("whatsapp") +
+    "</a>"
   );
 }
 export function enquiryTable(rows, base, params) {
@@ -177,7 +182,6 @@ export function enquiryTable(rows, base, params) {
         esc(e.name) +
         "</td><td>" +
         esc(e.phone) +
-        contactLinks(e.phone) +
         "</td><td>" +
         esc(e.email) +
         "</td><td>" +
@@ -196,7 +200,11 @@ export function enquiryTable(rows, base, params) {
         esc(latest || "—") +
         '<br><small class="muted">Follow-up: ' +
         esc(e.followUpDate || "—") +
-        '</small></td><td><details><summary>Edit / History</summary><form method="post" class="form" action="' +
+        '</small></td><td><div class="enquiry-actions">' +
+        contactLinks(e.phone) +
+        '<details><summary class="icon-action" title="Edit / History" aria-label="Edit / History">' +
+        actionIcon("edit") +
+        '</summary><form method="post" class="form" action="' +
         esc(pageHref(f, f.page)) +
         '"><input type="hidden" name="_csrf" value="' +
         esc(base.csrf) +
@@ -210,7 +218,7 @@ export function enquiryTable(rows, base, params) {
         esc(e.followUpDate || "") +
         '"></label><button type="submit" class="btn btn-small">Save update</button></form><h3>Conversation history</h3>' +
         historyHtml +
-        "</details></td></tr>"
+        "</details></div></td></tr>"
       );
     })
     .join("");

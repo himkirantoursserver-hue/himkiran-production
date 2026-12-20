@@ -67,9 +67,18 @@ export default function Contact({ chosen, select, standalone = false }) {
   return (
     <section id="contact" className="pad contact">
       <div>
-        <span className="label">Trip enquiries</span>
+        <span className="label">
+          {standalone
+            ? "Trip enquiries"
+            : (home.enquiryLabel ?? "Trip enquiries")}
+        </span>
         {standalone ? <h1>Contact us</h1> : <h2>{home.enquiryTitle}</h2>}
-        <p>Choose your destination and tell us which number to call.</p>
+        <p>
+          {standalone
+            ? "Choose your destination and tell us which number to call."
+            : (home.enquiryDescription ??
+              "Choose your destination and tell us which number to call.")}
+        </p>
       </div>
 
       <form

@@ -159,7 +159,10 @@ async function updatePackageUnlocked(repos, id, form) {
   const all = await repos.packages.findAll();
   const existing = all.find((pkg) => pkg.id === id);
   if (!existing) return { notFound: true };
-  const { values, errors } = parsePackageForm(form);
+  const { values, errors } = parsePackageForm({
+    ...form,
+    slug: clean(form.slug, 80) || existing.slug,
+  });
   if (
     values.featured &&
     !existing.featured &&

@@ -141,7 +141,12 @@ export async function createBlog(repos, form, packageIds) {
 }
 
 export async function updateBlog(repos, id, form, packageIds) {
-  const { values, errors } = parseBlogForm(form, packageIds);
+  const existing = await repos.blogs.findById(id);
+  if (!existing) return { notFound: true };
+  const { values, errors } = parseBlogForm(
+    { ...form, slug: clean(form.slug, 80) || existing.slug },
+    packageIds,
+  );
   if (Object.keys(errors).length) return { values, errors };
   const owner = await repos.blogs.findBySlug(values.slug);
   if (owner && owner.id !== id) return { values, errors: slugTaken };

@@ -51,7 +51,7 @@ export default function DestinationHero({ select, explore, heading }) {
       </picture>
       <div className="green" />
       <aside className="routeIndex">
-        <span className="label">{home.indexTitle}</span>
+        <span className="label">Route index</span>
         {slides.map((s, k) => (
           <button key={s.id} aria-pressed={i === k} onClick={() => set(k)}>
             <small>{num(k)}</small>

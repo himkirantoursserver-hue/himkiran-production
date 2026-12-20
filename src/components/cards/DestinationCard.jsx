@@ -1,3 +1,4 @@
+import CardImage from "./CardImage.jsx";
 import React from "react";
 import { tripUrl, enquiryUrl } from "../../content.js";
 
@@ -9,13 +10,7 @@ export default function DestinationCard({ trip }) {
   ].filter(Boolean);
   return (
     <article className="destCard" id={trip.slug} tabIndex={-1}>
-      <img
-        width="880"
-        height="580"
-        loading="lazy"
-        src={trip.cover}
-        alt={trip.imageAlt}
-      />
+      <CardImage key={trip.cover} src={trip.cover} alt={trip.imageAlt} />
       <div className="destBody">
         <h3>{trip.name}</h3>
         <p>{trip.description}</p>
