@@ -11,7 +11,7 @@ import {
 
 const IMAGE_ACCEPT = "image/jpeg,image/png,image/webp,image/gif";
 
-export function packagesView({ user, csrf, flash, packages, query }) {
+export function packagesView({ user, csrf, flash, packages, query, branding }) {
   const featuredCount = countFeaturedPackages(packages);
   const liveFeatured = packages.filter(
     (p) => p.featured && p.status === "published",
@@ -39,6 +39,7 @@ export function packagesView({ user, csrf, flash, packages, query }) {
     title: "Packages",
     user,
     csrf,
+    branding,
     flash,
     active: "packages",
     body: `
@@ -67,6 +68,7 @@ ${
 export function packageFormView({
   user,
   csrf,
+  branding,
   mode,
   pkg = {},
   errors = {},
@@ -104,6 +106,7 @@ export function packageFormView({
     title: editing ? "Edit package" : "Add package",
     user,
     csrf,
+    branding,
     flash,
     active: "packages",
     scripts: adminScripts("ckeditor.js", "editor-common.js", "package-form.js"),

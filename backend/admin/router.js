@@ -33,6 +33,7 @@ import {
 } from "./http.js";
 import { packageFormView, packagesView } from "./packageViews.js";
 import { withPage } from "./pagination.js";
+import { loadAdminBranding } from "./branding.js";
 import {
   blogFormView,
   blogsView,
@@ -138,7 +139,7 @@ export async function handleAdmin(req, res) {
       return sendJson(res, 401, { error: "Please log in again." });
     }
     const csrf = session.csrf;
-    const base = { user, csrf, query: url.searchParams };
+    const base = { user, csrf, query: url.searchParams, branding: await loadAdminBranding(repos) };
 
     if (method === "POST") {
       if (!isSameOrigin(req))

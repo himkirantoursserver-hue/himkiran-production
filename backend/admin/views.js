@@ -35,6 +35,7 @@ export function layout({
   flash = "",
   body,
   scripts = "",
+  branding = {},
 }) {
   const link = (href, label, key) =>
     `<a href="${href}"${active === key ? ' class="active" aria-current="page"' : ""}>${label}</a>`;
@@ -48,7 +49,7 @@ export function layout({
 <link rel="stylesheet" href="${adminAssetUrl("admin.css")}">
 </head><body class="admin-shell">
 <aside class="sidebar" id="admin-sidebar">
-  <a class="brand" href="/admin"><span class="brand-mark" aria-hidden="true">H</span><span>Himkiran<small>Website admin</small></span></a>
+  <a class="brand" href="/admin" aria-label="${esc(branding.name || "Himkiran")} admin dashboard">${branding.logo ? `<img class="admin-brand-logo" src="${esc(branding.logo)}" alt="${esc(branding.name || "Himkiran")}">` : `<span class="brand-mark" aria-hidden="true">H</span><span>${esc(branding.name || "Himkiran")}<small>Website admin</small></span>`}</a>
   <button type="button" class="sidebar-close btn btn-light" aria-label="Close navigation">Close menu</button>
   <nav aria-label="Admin navigation">
     ${group("Overview", [link("/admin", "Dashboard", "dashboard"), link("/admin/content/enquiries", "Enquiries", "enquiries")])}
@@ -106,6 +107,7 @@ export function loginView({ error = "", email = "", notice = "" } = {}) {
 export function messageView({
   user,
   csrf,
+  branding,
   title,
   message,
   backHref = "/admin",
@@ -115,17 +117,19 @@ export function messageView({
     title,
     user,
     csrf,
+    branding,
     body: `<h1>${esc(title)}</h1><p>${esc(message)}</p><p><a class="btn" href="${esc(backHref)}">${esc(backLabel)}</a></p>`,
   });
 }
 
-export function dashboardView({ user, csrf, flash, stats, publish }) {
+export function dashboardView({ user, csrf, flash, stats, publish, branding }) {
   const card = (label, value, href) =>
     `<a class="stat" href="${href || "#"}"><strong>${esc(value)}</strong><span>${esc(label)}</span></a>`;
   return layout({
     title: "Dashboard",
     user,
     csrf,
+    branding,
     flash,
     active: "dashboard",
     body: `
@@ -153,7 +157,7 @@ export function publicationAction({ section, row, csrf, page = 1 }) {
     <button type="submit" class="btn btn-small ${isPublished ? "btn-light" : "btn-publish"}">${isPublished ? "Unpublish" : "Publish"}</button>
   </form>`;
 }
-export function blogsView({ user, csrf, flash, blogs, tripNames, query }) {
+export function blogsView({ user, csrf, flash, blogs, tripNames, query, branding }) {
   const paging = adminPage(blogs, query);
   const rows = paging.items
     .map(
@@ -176,6 +180,7 @@ export function blogsView({ user, csrf, flash, blogs, tripNames, query }) {
     title: "Blogs",
     user,
     csrf,
+    branding,
     flash,
     active: "blogs",
     body: `
@@ -196,6 +201,7 @@ ${
 export function blogFormView({
   user,
   csrf,
+  branding,
   mode,
   blog = {},
   errors = {},
@@ -218,6 +224,7 @@ export function blogFormView({
     title: editing ? "Edit blog" : "Add blog",
     user,
     csrf,
+    branding,
     active: "blogs",
     scripts: adminScripts("ckeditor.js", "editor-common.js", "blog-form.js"),
     body: `
