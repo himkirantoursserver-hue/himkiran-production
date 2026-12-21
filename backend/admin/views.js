@@ -51,7 +51,7 @@ export function layout({
   <button type="button" class="sidebar-close btn btn-light" aria-label="Close navigation">Close menu</button>
   <nav aria-label="Admin navigation">
     ${group("Overview", [link("/admin", "Dashboard", "dashboard"), link("/admin/content/enquiries", "Enquiries", "enquiries")])}
-    ${group("Content", [link("/admin/packages", "Tour packages", "packages"), link("/admin/blogs", "Blogs", "blogs"), link("/admin/content/pages", "Website pages", "pages"), link("/admin/content/gallery", "Gallery", "gallery"), link("/admin/content/faqs", "FAQs", "faqs")])}
+    ${group("Content", [link("/admin/packages", "Tour packages", "packages"), link("/admin/blogs", "Blogs", "blogs"), link("/admin/content/gallery", "Gallery", "gallery"), link("/admin/content/faqs", "FAQs", "faqs")])}
     ${group("Website", [link("/admin/content/homepage", "Homepage", "homepage"), link("/admin/content/destinationsPage", "Destinations", "destinationsPage"), link("/admin/content/settings", "Settings", "settings")])}
   </nav>
   <div class="sidebar-bottom"><a class="website-link" href="/" target="_blank" rel="noopener noreferrer">View website &#8599;</a>

@@ -31,7 +31,10 @@ export async function loadSiteSnapshot(
   result.pages = result.pages.filter((p) => p.status === "published");
   const ids = new Set(result.packages.map((p) => p.id));
   result.gallery = result.gallery.filter(
-    (g) => !g.packageId || ids.has(g.packageId),
+    (g) =>
+      typeof g.image === "string" &&
+      /^(https:\/\/[^\s]+|\/images\/[\w./-]+)$/.test(g.image) &&
+      (!g.packageId || ids.has(g.packageId)),
   );
   result.itineraries = result.itineraries.filter((i) => ids.has(i.packageId));
   return result;
