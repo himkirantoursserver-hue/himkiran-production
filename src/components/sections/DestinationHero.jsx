@@ -74,7 +74,7 @@ export default function DestinationHero({ select, explore, heading }) {
         <span className="label">
           {heading || p.region + " Himalaya"} &nbsp; / &nbsp; {p.category}
         </span>
-        <h1>{p.title}</h1>
+        <h1>{p.name || p.title}</h1>
         <p>{p.description}</p>
         <div className="actions">
           <a

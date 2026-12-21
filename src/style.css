@@ -181,7 +181,10 @@ nav a:hover,
   color: #d2dbb9;
 }
 .heroCopy h1 {
-  max-width: 8ch;
+  max-width: 100%;
+  font-size: 35px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
   margin: 19px 0;
 }
 .heroCopy p {
@@ -599,8 +602,7 @@ dialog::backdrop {
     padding: 20px 5vw 30px;
   }
   .heroCopy h1 {
-    max-width: none;
-    font-size: clamp(45px, 9vw, 70px);
+    font-size: clamp(28px, 5vw, 32px);
     margin: 12px 0;
   }
   .heroCopy p {
