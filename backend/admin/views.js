@@ -1,5 +1,6 @@
 // backend/admin/views.js
 import { adminAssetUrl, adminScripts } from "./assetBundle.js";
+import { adminPage, adminPager, withPage } from "./pagination.js";
 
 export const esc = (value) =>
   String(value ?? "").replace(
@@ -144,26 +145,27 @@ ${publish?.last ? `<p>Last refresh: ${publish.last.ok ? "Successful" : "Failed �
   });
 }
 
-export function publicationAction({ section, row, csrf }) {
+export function publicationAction({ section, row, csrf, page = 1 }) {
   const isPublished = row.status === "published";
-  return `<form method="post" action="/admin/${section}/${esc(row.id)}/status" data-busy="Working…"${isPublished ? ' data-confirm="Move this item to draft and remove it from the website?"' : ""}>
+  return `<form method="post" action="${withPage(`/admin/${section}/${esc(row.id)}/status`, page)}" data-busy="Working…"${isPublished ? ' data-confirm="Move this item to draft and remove it from the website?"' : ""}>
     <input type="hidden" name="_csrf" value="${esc(csrf)}">
     <input type="hidden" name="status" value="${isPublished ? "draft" : "published"}">
     <button type="submit" class="btn btn-small ${isPublished ? "btn-light" : "btn-publish"}">${isPublished ? "Unpublish" : "Publish"}</button>
   </form>`;
 }
-export function blogsView({ user, csrf, flash, blogs, tripNames }) {
-  const rows = blogs
+export function blogsView({ user, csrf, flash, blogs, tripNames, query }) {
+  const paging = adminPage(blogs, query);
+  const rows = paging.items
     .map(
       (b) => `<tr>
-  <td><a href="/admin/blogs/${esc(b.id)}/edit"><strong>${esc(b.title)}</strong></a><br><small class="muted">/travel-guides/${esc(b.slug)}/</small></td>
+  <td><a href="${withPage(`/admin/blogs/${esc(b.id)}/edit`, paging.page)}"><strong>${esc(b.title)}</strong></a><br><small class="muted">/travel-guides/${esc(b.slug)}/</small></td>
   <td>${esc(tripNames[b.packageId] || "-")}</td>
   <td><span class="badge ${b.status === "published" ? "badge-ok" : "badge-draft"}">${esc(b.status)}</span></td>
   <td>${esc(new Date(b.updatedAt || b.createdAt).toLocaleDateString("en-IN"))}</td>
   <td class="actions">
-    ${publicationAction({ section: "blogs", row: b, csrf })}
-    <a class="btn btn-small btn-light" href="/admin/blogs/${esc(b.id)}/edit">Edit</a>
-    <form method="post" action="/admin/blogs/${esc(b.id)}/delete" data-confirm="Delete this blog? This cannot be undone.">
+    ${publicationAction({ section: "blogs", row: b, csrf, page: paging.page })}
+    <a class="btn btn-small btn-light" href="${withPage(`/admin/blogs/${esc(b.id)}/edit`, paging.page)}">Edit</a>
+    <form method="post" action="${withPage(`/admin/blogs/${esc(b.id)}/delete`, paging.page)}" data-confirm="Delete this blog? This cannot be undone.">
       <input type="hidden" name="_csrf" value="${esc(csrf)}">
       <button type="submit" class="btn btn-small btn-danger">Delete</button>
     </form>
@@ -185,7 +187,7 @@ ${
   blogs.length
     ? `<div class="table-wrap"><table>
   <thead><tr><th>Title</th><th>Destination</th><th>Status</th><th>Updated</th><th></th></tr></thead>
-  <tbody>${rows}</tbody></table></div>`
+  <tbody>${rows}</tbody></table></div>${adminPager(paging, "/admin/blogs")}`
     : `<div class="panel"><p>No blogs yet. Click <strong>Add blog</strong> to write your first one, or run <code>npm run seed:data</code> to import the existing blogs.</p></div>`
 }`,
   });
@@ -198,6 +200,7 @@ export function blogFormView({
   blog = {},
   errors = {},
   trips,
+  query,
 }) {
   const editing = mode === "edit";
   const err = (name) =>
@@ -220,10 +223,10 @@ export function blogFormView({
     body: `
 <div class="page-head">
   <h1>${editing ? "Edit blog" : "Add blog"}</h1>
-  <a class="btn btn-light" href="/admin/blogs">Back to blogs</a>
+  <a class="btn btn-light" href="${withPage("/admin/blogs", query)}">Back to blogs</a>
 </div>
 ${Object.keys(errors).length ? `<div class="notice error" role="alert">Please fix the highlighted fields.</div>` : ""}
-<form id="blogForm" data-busy="Saving…" class="panel form" method="post" action="${editing ? `/admin/blogs/${esc(blog.id)}` : "/admin/blogs"}" data-csrf="${esc(csrf)}">
+<form id="blogForm" data-busy="Saving…" class="panel form" method="post" action="${withPage(editing ? `/admin/blogs/${esc(blog.id)}` : "/admin/blogs", query)}" data-csrf="${esc(csrf)}">
   <input type="hidden" name="_csrf" value="${esc(csrf)}">
   <div class="grid2">
     <label>Title *<input name="title" value="${esc(blog.title)}" maxlength="200" required>${err("title")}</label>
@@ -256,7 +259,7 @@ ${Object.keys(errors).length ? `<div class="notice error" role="alert">Please fi
     <textarea id="content" name="content">${esc(blog.content)}</textarea>${err("content")}</label>
   <div class="form-actions">
     <button type="submit" class="btn btn-publish" data-status-submit>${status === "published" ? "Save &amp; publish" : "Save as draft"}</button>
-    <a class="btn btn-light" href="/admin/blogs">Cancel</a>
+    <a class="btn btn-light" href="${withPage("/admin/blogs", query)}">Cancel</a>
   </div>
 </form>`,
   });

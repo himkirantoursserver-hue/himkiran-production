@@ -742,3 +742,8 @@ code {
   color: #536455;
   cursor: not-allowed;
 }
+
+/* Shared management-table pagination. */
+.admin-pager { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:16px 0; flex-wrap:wrap; }
+.admin-page-links { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.admin-page-links [aria-current="page"] { pointer-events:none; }

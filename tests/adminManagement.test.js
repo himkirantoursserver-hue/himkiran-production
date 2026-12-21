@@ -40,7 +40,8 @@ test("search, legacy status, IST date filters and pagination", () => {
     ),
   );
   assert.equal(f.total, 25);
-  assert.equal(f.rows.length, 5);
+  assert.equal(f.rows.length, 10);
+  assert.equal(filterEnquiries(rows, new URLSearchParams("page=3")).rows.length, 5);
   assert.equal(
     filterEnquiries(rows, new URLSearchParams("status=not_connected")).total,
     0,
@@ -277,4 +278,24 @@ test("settings and website page editor have authenticated ImageKit upload contro
   const homepage = await contentView(repos, "homepage", base);
   assert.match(homepage, /Edit Introduction/);
   assert.doesNotMatch(homepage, /Introduction image package ID/);
+});
+
+test("gallery and FAQ pagination keeps complete edit and ordering context", async () => {
+  const { contentView, contentExists } = await import("../backend/admin/contentViews.js");
+  const gallery = Array.from({ length: 16 }, (_, i) => ({ id: "g" + (i + 1), caption: "Photo " + (i + 1), alt: "Alt " + (i + 1), image: "" }));
+  const faqs = Array.from({ length: 12 }, (_, i) => ({ question: "Question " + (i + 1), answer: "Answer " + (i + 1) }));
+  const repos = { content: { listCollection: async (name) => name === "gallery" ? gallery : faqs }, packages: { findAll: async () => [] } };
+  const base = { user: admin, csrf: "token", query: new URLSearchParams("page=2") };
+  const list = await contentView(repos, "gallery", base);
+  assert.match(list, /Showing 11–16 of 16 entries/);
+  assert.match(list, /Photo 16/);
+  assert.doesNotMatch(list, /<td>Photo 1<\/td>/);
+  assert.match(list, /edit=g16&amp;page=2/);
+  assert.doesNotMatch(list, /href="\/admin\/content\/pages"/);
+  assert.equal(contentExists("pages"), false);
+  const edit = await contentView(repos, "gallery", { ...base, query: new URLSearchParams("edit=g16&page=2") });
+  assert.match(edit, /action="\/admin\/content\/gallery\?edit=g16&amp;page=2"/);
+  const faqList = await contentView(repos, "faqs", base);
+  assert.match(faqList, /<tr><td>11<\/td>/);
+  assert.match(faqList, /Move FAQ up/);
 });

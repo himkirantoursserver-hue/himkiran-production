@@ -1,3 +1,4 @@
+import { adminPage, adminPager } from "./pagination.js";
 import { actionIcon } from "./actionIcons.js";
 export const ENQUIRY_STATUSES = Object.freeze({
   new: "New Enquiry",
@@ -71,7 +72,6 @@ const options = (selected) =>
     )
     .join("");
 const formatStatus = (value) => ENQUIRY_STATUSES[statusOf(value)];
-const pageSize = 20;
 const route = "/admin/content/enquiries";
 
 export function filterEnquiries(rows, params = new URLSearchParams()) {
@@ -97,32 +97,17 @@ export function filterEnquiries(rows, params = new URLSearchParams()) {
     .sort((a, b) =>
       String(b.createdAt || "").localeCompare(String(a.createdAt || "")),
     );
-  const pages = Math.max(1, Math.ceil(matching.length / pageSize));
-  const page = Math.min(
-    pages,
-    Math.max(1, parseInt(params.get("page"), 10) || 1),
-  );
+  const paging = adminPage(matching, params);
   return {
-    q,
-    status,
-    from,
-    to,
-    page,
-    pages,
-    total: matching.length,
-    rows: matching.slice((page - 1) * pageSize, page * pageSize),
+    q, status, from, to,
+    page: paging.page,
+    pages: paging.pageCount,
+    total: paging.total,
+    rows: paging.items,
+    paging,
   };
 }
-const pageHref = (filter, page) =>
-  route +
-  "?" +
-  new URLSearchParams({
-    q: filter.q,
-    status: filter.status,
-    from: filter.from,
-    to: filter.to,
-    page: String(page),
-  });
+const pageHref = (filter, page) => route + "?" + new URLSearchParams({ q: filter.q, status: filter.status, from: filter.from, to: filter.to, page: String(page) });
 function contactLinks(phone) {
   const raw = String(phone || "").trim();
   if (!/^\+?[\d ()-]{7,24}$/.test(raw)) return "";
@@ -261,23 +246,7 @@ export function enquiryTable(rows, base, params) {
     "</tr></thead><tbody>" +
     (records || '<tr><td colspan="10">No enquiries found.</td></tr>') +
     "</tbody></table></div>" +
-    '<nav class="enquiry-pager" aria-label="Enquiry pages">' +
-    (f.page > 1
-      ? '<a class="btn btn-light btn-small" href="' +
-        esc(pageHref(f, f.page - 1)) +
-        '">Previous</a>'
-      : "") +
-    "<span>Page " +
-    f.page +
-    " of " +
-    f.pages +
-    "</span>" +
-    (f.page < f.pages
-      ? '<a class="btn btn-light btn-small" href="' +
-        esc(pageHref(f, f.page + 1)) +
-        '">Next</a>'
-      : "") +
-    "</nav>"
+    adminPager(f.paging, route, { q: f.q, status: f.status, from: f.from, to: f.to })
   );
 }
 

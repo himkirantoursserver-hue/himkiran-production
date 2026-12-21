@@ -1,6 +1,7 @@
 import { adminScripts } from "./assetBundle.js";
 // backend/admin/packageViews.js
 import { esc, layout, publicationAction } from "./views.js";
+import { adminPage, adminPager, withPage } from "./pagination.js";
 
 import {
   MAX_FEATURED_PACKAGES,
@@ -10,23 +11,24 @@ import {
 
 const IMAGE_ACCEPT = "image/jpeg,image/png,image/webp,image/gif";
 
-export function packagesView({ user, csrf, flash, packages }) {
+export function packagesView({ user, csrf, flash, packages, query }) {
   const featuredCount = countFeaturedPackages(packages);
   const liveFeatured = packages.filter(
     (p) => p.featured && p.status === "published",
   ).length;
-  const rows = packages
+  const paging = adminPage(packages, query);
+  const rows = paging.items
     .map(
       (p) => `<tr>
   <td>${esc(p.sortOrder)}</td>
-  <td><a href="/admin/packages/${esc(p.id)}/edit"><strong>${esc(p.name)}</strong></a><br><small class="muted">/tour-packages/${esc(p.slug)}/</small></td>
+  <td><a href="${withPage(`/admin/packages/${esc(p.id)}/edit`, paging.page)}"><strong>${esc(p.name)}</strong></a><br><small class="muted">/tour-packages/${esc(p.slug)}/</small></td>
   <td>${esc(p.category)}</td>
   <td><span class="badge ${p.status === "published" ? "badge-ok" : "badge-draft"}">${esc(p.status)}</span>${p.featured ? ' <span class="badge badge-star">Featured</span>' : ""}</td>
   <td>${esc(new Date(p.updatedAt || p.createdAt || Date.now()).toLocaleDateString("en-IN"))}</td>
   <td class="actions">
-    ${publicationAction({ section: "packages", row: p, csrf })}
-    <a class="btn btn-small btn-light" href="/admin/packages/${esc(p.id)}/edit">Edit</a>
-    <form method="post" action="/admin/packages/${esc(p.id)}/delete" data-confirm="Delete this package? This cannot be undone.">
+    ${publicationAction({ section: "packages", row: p, csrf, page: paging.page })}
+    <a class="btn btn-small btn-light" href="${withPage(`/admin/packages/${esc(p.id)}/edit`, paging.page)}">Edit</a>
+    <form method="post" action="${withPage(`/admin/packages/${esc(p.id)}/delete`, paging.page)}" data-confirm="Delete this package? This cannot be undone.">
       <input type="hidden" name="_csrf" value="${esc(csrf)}">
       <button type="submit" class="btn btn-small btn-danger">Delete</button>
     </form>
@@ -56,7 +58,7 @@ ${
   packages.length
     ? `<div class="table-wrap"><table>
   <thead><tr><th>Order</th><th>Package</th><th>Category</th><th>Status</th><th>Updated</th><th></th></tr></thead>
-  <tbody>${rows}</tbody></table></div>`
+  <tbody>${rows}</tbody></table></div>${adminPager(paging, "/admin/packages")}`
     : `<div class="panel"><p>No packages yet. Click <strong>Add package</strong>, or run <code>npm run seed:data</code> to import the existing ones.</p></div>`
 }`,
   });
@@ -71,6 +73,7 @@ export function packageFormView({
   categories = [],
   allPackages = [],
   flash = "",
+  query,
 }) {
   const editing = mode === "edit";
   const alreadyFeatured = allPackages.some(
@@ -107,10 +110,10 @@ export function packageFormView({
     body: `
 <div class="page-head">
   <h1>${editing ? "Edit package" : "Add package"}</h1>
-  <a class="btn btn-light" href="/admin/packages">Back to packages</a>
+  <a class="btn btn-light" href="${withPage("/admin/packages", query)}">Back to packages</a>
 </div>
 ${Object.keys(errors).length ? `<div class="notice error" role="alert">Please fix the highlighted fields.</div>` : ""}
-<form id="packageForm" data-busy="Saving…" class="form" method="post" action="${editing ? `/admin/packages/${esc(pkg.id)}` : "/admin/packages"}" data-csrf="${esc(csrf)}">
+<form id="packageForm" data-busy="Saving…" class="form" method="post" action="${withPage(editing ? `/admin/packages/${esc(pkg.id)}` : "/admin/packages", query)}" data-csrf="${esc(csrf)}">
   <input type="hidden" name="_csrf" value="${esc(csrf)}">
 
   <fieldset class="panel"><legend>Basics</legend>
@@ -186,7 +189,7 @@ ${Object.keys(errors).length ? `<div class="notice error" role="alert">Please fi
 
   <div class="form-actions">
     <button type="submit" class="btn btn-publish" data-status-submit>${status === "published" ? "Save &amp; publish" : "Save as draft"}</button>
-    <a class="btn btn-light" href="/admin/packages">Cancel</a>
+    <a class="btn btn-light" href="${withPage("/admin/packages", query)}">Cancel</a>
   </div>
 </form>`,
   });

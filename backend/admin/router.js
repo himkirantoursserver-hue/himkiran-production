@@ -32,6 +32,7 @@ import {
   sendJson,
 } from "./http.js";
 import { packageFormView, packagesView } from "./packageViews.js";
+import { withPage } from "./pagination.js";
 import {
   blogFormView,
   blogsView,
@@ -256,7 +257,7 @@ export async function handleAdmin(req, res) {
         if (name !== "enquiries")
           return publishChange(
             ["gallery", "faqs", "homepage", "destinationsPage"].includes(name)
-              ? pathname + "?saved=1"
+              ? withPage(pathname + "?saved=1", base.query)
               : "/admin?msg=published",
           );
         const target = new URLSearchParams(url.searchParams);
@@ -341,10 +342,10 @@ export async function handleAdmin(req, res) {
         });
         if (!record) return sendJson(res, 404, { error: "Content not found." });
         return publishChange(
-          "/admin/packages?msg=" +
+          withPage("/admin/packages?msg=" +
             (form.status === "published"
               ? "content-published"
-              : "content-unpublished"),
+              : "content-unpublished"), base.query),
         );
       }
 
@@ -383,7 +384,7 @@ export async function handleAdmin(req, res) {
             }),
           );
         }
-        return publishChange("/admin/packages?msg=package-updated");
+        return publishChange(withPage("/admin/packages?msg=package-updated", base.query));
       }
 
       if (action === "delete" && method === "POST") {
@@ -402,7 +403,7 @@ export async function handleAdmin(req, res) {
             }),
           );
         }
-        return publishChange("/admin/packages?msg=package-deleted");
+        return publishChange(withPage("/admin/packages?msg=package-deleted", base.query));
       }
     }
 
@@ -475,10 +476,10 @@ export async function handleAdmin(req, res) {
         });
         if (!record) return sendJson(res, 404, { error: "Content not found." });
         return publishChange(
-          "/admin/blogs?msg=" +
+          withPage("/admin/blogs?msg=" +
             (form.status === "published"
               ? "content-published"
-              : "content-unpublished"),
+              : "content-unpublished"), base.query),
         );
       }
 
@@ -539,13 +540,13 @@ export async function handleAdmin(req, res) {
             }),
           );
         }
-        return publishChange("/admin/blogs?msg=updated");
+        return publishChange(withPage("/admin/blogs?msg=updated", base.query));
       }
 
       if (action === "delete" && method === "POST") {
         if (!(await readCheckedForm())) return;
         await repos.blogs.delete(id);
-        return publishChange("/admin/blogs?msg=deleted");
+        return publishChange(withPage("/admin/blogs?msg=deleted", base.query));
       }
     }
 

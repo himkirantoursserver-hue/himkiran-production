@@ -13,6 +13,7 @@ import { adminScripts } from "./assetBundle.js";
 import { sanitizeContent, slugify } from "../services/blogService.js";
 import { randomUUID } from "node:crypto";
 import { esc, layout } from "./views.js";
+import { adminPage, adminPager, withPage } from "./pagination.js";
 const PAGE_FIELDS = {
   settings: {
     brand: "Business name",
@@ -54,7 +55,7 @@ const set = (obj, key, value) => {
   else obj[a] = value;
 };
 const image = (v) => !v || /^(https:\/\/[^\s]+|\/images\/[\w./-]+)$/.test(v);
-export const contentExists = (name) => Object.hasOwn(labels, name);
+export const contentExists = (name) => name !== "pages" && Object.hasOwn(labels, name);
 export async function contentView(repos, name, base, message = "") {
   let body = "<h1>" + esc(labels[name]) + "</h1>";
   if (isSectionPage(name)) {
@@ -120,6 +121,8 @@ export async function contentView(repos, name, base, message = "") {
     const selected = rows.find(
       (row) => (name === "faqs" ? row.question : row.id) === editKey,
     );
+    const paging = adminPage(rows, base.query);
+    const listUrl = withPage(route, paging.page);
     if (compact && !adding && !selected) {
       body =
         '<div class="page-head"><h1>' +
@@ -138,17 +141,16 @@ export async function contentView(repos, name, base, message = "") {
         headings.map((h) => '<th scope="col">' + h + "</th>").join("") +
         "</tr></thead><tbody>";
       body +=
-        rows
-          .map((row, index) => {
+        paging.items
+          .map((row, localIndex) => {
+            const index = paging.start - 1 + localIndex;
             const key = name === "faqs" ? row.question : row.id;
             const actions =
               '<a class="btn btn-small btn-light" href="' +
-              route +
-              "?edit=" +
-              encodeURIComponent(key) +
+              esc(withPage(route + "?edit=" + encodeURIComponent(key), paging.page)) +
               '">Edit</a> ' +
               '<form method="post" action="' +
-              route +
+              esc(listUrl) +
               '" data-confirm="Delete this record?">' +
               csrfField(base.csrf) +
               '<input type="hidden" name="key" value="' +
@@ -157,7 +159,7 @@ export async function contentView(repos, name, base, message = "") {
             const order =
               name === "faqs"
                 ? '<form method="post" action="' +
-                  route +
+                  esc(listUrl) +
                   '">' +
                   csrfField(base.csrf) +
                   '<input type="hidden" name="key" value="' +
@@ -213,14 +215,14 @@ export async function contentView(repos, name, base, message = "") {
           })
           .join("") ||
         '<tr><td colspan="' + headings.length + '">No records yet.</td></tr>';
-      body += "</tbody></table></div>";
+      body += "</tbody></table></div>" + adminPager(paging, route);
     } else
       for (const row of compact ? [adding ? {} : selected] : [...rows, {}]) {
         const key = name === "faqs" ? row.question : row.id;
         if (compact)
-          body += '<p><a href="' + route + '">← Back to list</a></p>';
+          body += '<p><a href="' + esc(listUrl) + '">← Back to list</a></p>';
         body +=
-          '<form method="post" class="panel form" data-csrf="' +
+          '<form method="post"' + (compact ? ' action="' + esc(withPage(route + (adding ? "?add=1" : "?edit=" + encodeURIComponent(key)), paging.page)) + '"' : "") + ' class="panel form" data-csrf="' +
           esc(base.csrf) +
           '">' +
           csrfField(base.csrf) +
