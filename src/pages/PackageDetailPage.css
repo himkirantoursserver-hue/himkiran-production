@@ -10,8 +10,7 @@
 .hk-package-hero .hk-package-scenic {
   display: block;
   width: 100%;
-  height: 100vh;
-  height: 100svh;
+  height: clamp(350px, 62vh, 740px);
   background: #193d36;
 }
 .hk-package-scenic img {
@@ -19,6 +18,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 47%;
 }
 .hk-package-heading {
   box-sizing: border-box;
@@ -131,8 +131,7 @@
     gap: 2rem;
   }
   .hk-package-hero .hk-package-scenic {
-    height: 65vh;
-    height: 65svh;
+    height: clamp(270px, 83vw, 465px);
   }
   .hk-package-heading h1 {
     font-size: 26px;

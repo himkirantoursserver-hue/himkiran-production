@@ -40,7 +40,10 @@ test("destination hero image and content flow separately with responsive heading
   const css = readFileSync(new URL("../src/pages/PackageDetailPage.css", import.meta.url), "utf8");
   const jsx = readFileSync(new URL("../src/pages/PackageDetailPage.jsx", import.meta.url), "utf8");
   assert.match(jsx, /<picture className="hk-package-scenic">[\s\S]*?<\/picture>[\s\S]*?<div className="hk-package-heading">/);
-  assert.match(css, /height: 100svh/);
+  assert.match(css, /height: clamp\(350px, 62vh, 740px\)/);
+  assert.match(css, /@media \(max-width: 760px\)[\s\S]*?\.hk-package-hero \.hk-package-scenic \{\s*height: clamp\(270px, 83vw, 465px\)/);
+  assert.match(css, /object-position: center 47%/);
+  assert.doesNotMatch(css, /height:\s*100s?vh/);
   assert.match(css, /font-size: 35px/);
   assert.match(css, /font-size: 26px/);
   assert.doesNotMatch(css, /hk-package-hero::after|position:\s*absolute/);
