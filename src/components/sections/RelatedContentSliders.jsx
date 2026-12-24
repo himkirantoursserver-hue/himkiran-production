@@ -3,12 +3,36 @@ import { blogUrl, useSite } from "../../content.js";
 import { isContentImage, selectRelatedContent } from "../../relatedContent.js";
 import "./RelatedContentSliders.css";
 
+const AUTOPLAY_INTERVAL = 4000;
+
 // Native scrolling supports touch swipe, mouse/trackpad and keyboard without an extra dependency.
-function CardSlider({ title, items, renderCard, itemKey, viewAll, children }) {
+function scrollStep(element, direction) {
+  const first = element?.children[0];
+  if (!first) return;
+  const second = element.children[1];
+  const step = second ? second.offsetLeft - first.offsetLeft : first.getBoundingClientRect().width;
+  element.scrollBy({ left: direction * step, behavior: "auto" });
+}
+
+function CardSlider({ title, items, renderCard, itemKey, viewAll, children, suspended = false }) {
   const headingId = useId();
   const trackId = useId();
   const track = useRef(null);
   const [edges, setEdges] = useState({ previous: false, next: false });
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [touching, setTouching] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(true);
+  const overflow = edges.previous || edges.next;
+
+  useEffect(() => {
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setReducedMotion(preference.matches);
+    sync();
+    preference.addEventListener("change", sync);
+    return () => preference.removeEventListener("change", sync);
+  }, []);
 
   useEffect(() => {
     const element = track.current;
@@ -31,19 +55,31 @@ function CardSlider({ title, items, renderCard, itemKey, viewAll, children }) {
     };
   }, [items.length, title]);
 
+  useEffect(() => {
+    if (!overflow || hovered || focused || touching || paused || reducedMotion || suspended) return;
+    const timer = window.setInterval(() => {
+      const element = track.current;
+      if (!element || document.hidden || element.scrollWidth - element.clientWidth <= 2) return;
+      if (element.scrollWidth - element.clientWidth - element.scrollLeft <= 2) {
+        element.scrollTo({ left: 0, behavior: "instant" });
+      } else {
+        scrollStep(element, 1);
+      }
+    }, AUTOPLAY_INTERVAL);
+    return () => window.clearInterval(timer);
+  }, [overflow, hovered, focused, touching, paused, reducedMotion, suspended, items.length]);
+
   function move(direction) {
-    const element = track.current;
-    const first = element?.children[0];
-    if (!first) return;
-    const second = element.children[1];
-    const step = second ? second.offsetLeft - first.offsetLeft : first.getBoundingClientRect().width;
-    element.scrollBy({ left: direction * step, behavior: "auto" });
+    scrollStep(track.current, direction);
   }
 
   if (!items.length) return null;
-  const overflow = edges.previous || edges.next;
   return (
-    <section className="related-content-slider" aria-labelledby={headingId}>
+    <section className="related-content-slider" aria-labelledby={headingId}
+      onPointerEnter={(event) => { if (event.pointerType === "mouse") setHovered(true); }}
+      onPointerLeave={(event) => { if (event.pointerType === "mouse") setHovered(false); }}
+      onFocus={() => setFocused(true)}
+      onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}>
       <div className="related-slider-heading">
         <h2 id={headingId}>{title}</h2>
         <div className="related-slider-actions">
@@ -52,6 +88,13 @@ function CardSlider({ title, items, renderCard, itemKey, viewAll, children }) {
             <div className="related-slider-controls" role="group" aria-label={title + " controls"}>
               <button type="button" aria-label={"Previous " + title} aria-controls={trackId}
                 disabled={!edges.previous} onClick={() => move(-1)}>‹</button>
+              {!reducedMotion && (
+                <button type="button" className="related-slider-autoplay" aria-controls={trackId}
+                  aria-label={(paused ? "Resume " : "Pause ") + title + " autoplay"}
+                  onClick={() => setPaused((previous) => !previous)}>
+                  <span aria-hidden="true">{paused ? "▶" : "Ⅱ"}</span>
+                </button>
+              )}
               <button type="button" aria-label={"Next " + title} aria-controls={trackId}
                 disabled={!edges.next} onClick={() => move(1)}>›</button>
             </div>
@@ -60,6 +103,9 @@ function CardSlider({ title, items, renderCard, itemKey, viewAll, children }) {
       </div>
       <ul className="related-slider-track" ref={track} id={trackId}
         tabIndex={overflow ? 0 : undefined} aria-labelledby={headingId}
+        onTouchStart={() => setTouching(true)}
+        onTouchEnd={() => setTouching(false)}
+        onTouchCancel={() => setTouching(false)}
         onKeyDown={(event) => {
           if (event.target !== event.currentTarget) return;
           if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
@@ -94,7 +140,7 @@ function GallerySlider({ photos, packageName, all }) {
   }
 
   return (
-    <CardSlider title={title} items={visible} itemKey={(photo) => photo.id}
+    <CardSlider title={title} items={visible} itemKey={(photo) => photo.id} suspended={!!active}
       viewAll={all ? { href: "/gallery/", label: "View full gallery" } : undefined}
       renderCard={(photo) => (
         <button type="button" className="related-gallery-card" aria-haspopup="dialog"

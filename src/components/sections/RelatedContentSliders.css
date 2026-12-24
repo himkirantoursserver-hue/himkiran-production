@@ -42,6 +42,10 @@
   line-height: 1;
   cursor: pointer;
 }
+.related-slider-controls button.related-slider-autoplay {
+  font-size: 16px;
+  font-weight: 600;
+}
 .related-slider-controls button:not(:disabled):hover {
   background: var(--green);
   color: white;
@@ -60,9 +64,14 @@
   margin: 0;
   padding: 0 0 6px;
   overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   scroll-snap-type: x mandatory;
   scroll-behavior: smooth;
   overscroll-behavior-inline: contain;
+}
+.related-slider-track::-webkit-scrollbar {
+  display: none;
 }
 .related-slider-track > li {
   min-width: 0;

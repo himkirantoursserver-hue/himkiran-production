@@ -47,3 +47,21 @@ test("both pages render independent sliders and hide empty sections", () => {
   for (const columns of [" / 4)", " / 3)", " / 2)", "grid-auto-columns: 100%"]) assert.ok(css.includes(columns));
   assert.match(css, /scroll-snap-type: x mandatory/);
 });
+
+test("related sliders hide native scrollbars and independently pause and resume autoplay", () => {
+  const read = (p) => readFileSync(new URL("../"+p,import.meta.url),"utf8");
+  const jsx = read("src/components/sections/RelatedContentSliders.jsx");
+  const css = read("src/components/sections/RelatedContentSliders.css");
+  assert.match(css, /overflow-x: auto;\s*scrollbar-width: none/);
+  assert.match(css, /\.related-slider-track::-webkit-scrollbar\s*\{\s*display: none/);
+  assert.match(jsx, /const AUTOPLAY_INTERVAL = 4000/);
+  assert.match(jsx, /!overflow \|\| hovered \|\| focused \|\| touching \|\| paused \|\| reducedMotion \|\| suspended/);
+  assert.match(jsx, /onPointerEnter=.*setHovered\(true\)/);
+  assert.match(jsx, /onPointerLeave=.*setHovered\(false\)/);
+  assert.match(jsx, /window\.clearInterval\(timer\)/);
+  assert.match(jsx, /scrollTo\(\{ left: 0, behavior: "instant" \}\)/);
+  assert.match(jsx, /scrollStep\(element, 1\)/);
+  assert.match(jsx, /suspended=\{!!active\}/);
+  assert.match(jsx, /prefers-reduced-motion: reduce/);
+  assert.match(jsx, /aria-label=\{\(paused \? "Resume " : "Pause "\)/);
+});
