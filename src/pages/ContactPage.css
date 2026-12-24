@@ -1,0 +1,102 @@
+/* Only the contact page's direct contact information. */
+.contact-information {
+  padding: 32px 6vw;
+  background: var(--cream);
+  color: var(--green);
+  --footer-icon-cutout: var(--cream);
+}
+.contact-information-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px 36px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.contact-information-list li {
+  flex: 1 1 230px;
+  min-width: 0;
+}
+.contact-information-item {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  color: inherit;
+  text-decoration: none;
+  min-width: 0;
+}
+.contact-information-icon {
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #e4ece3;
+  color: var(--green);
+}
+.contact-information-icon--whatsapp {
+  color: #167b45;
+  background: #e2f3e8;
+}
+.contact-information-copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.contact-information-label {
+  font-size: 13px;
+  opacity: 0.85;
+}
+.contact-information-value {
+  font-size: 16px;
+  font-weight: 600;
+}
+a.contact-information-item:hover .contact-information-value {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.contact-information-socials {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.contact-information-list + .contact-information-socials {
+  border-top: 1px solid var(--line);
+  margin-top: 22px;
+  padding-top: 18px;
+}
+.contact-information-socials a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  text-decoration: none;
+}
+.contact-social--instagram { color: #b52870; }
+.contact-social--facebook { color: #175abb; }
+.contact-social--youtube { color: #c51f1f; }
+.contact-social--linkedin { color: #096a9d; }
+.contact-social--x { color: #17251f; }
+.contact-information-socials a:hover,
+.contact-information-socials a:focus-visible {
+  background: var(--green);
+  color: #fffdf8;
+  --footer-icon-cutout: var(--green);
+}
+.contact-information a:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 4px;
+}
+@media (max-width: 760px) {
+  .contact-information {
+    padding: 24px 5vw;
+  }
+  .contact-information-list {
+    gap: 16px;
+  }
+}
