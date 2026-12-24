@@ -27,7 +27,6 @@ export default function Footer() {
             <a href="/" className="footerBrand">
               <img src={settings.logo} alt={settings.brand} />
             </a>
-            <p>Haldwani departures · Uttarakhand</p>
             {socials.length > 0 && (
               <nav className="footer-socials" aria-label="Social media">
                 {socials.map((s) => (
