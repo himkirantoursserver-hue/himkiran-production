@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import { useSite } from "../../content.js";
 import { event } from "../../tracking.js";
 
-export default function Contact({ chosen, select, standalone = false }) {
+export default function Contact({ chosen, select, standalone = false, children }) {
   const { home, trips } = useSite();
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -80,6 +80,7 @@ export default function Contact({ chosen, select, standalone = false }) {
             : (home.enquiryDescription ??
               "Choose your destination and tell us which number to call.")}
         </p>
+        {standalone && children}
       </div>
 
       <form

@@ -29,7 +29,12 @@ test("all five social platforms show only valid configured HTTPS links", () => {
 test("contact information disappears when empty, social icons are labelled, callback remains", () => {
   const jsx = readFileSync(new URL("../src/pages/ContactPage.jsx", import.meta.url), "utf8");
   assert.match(jsx, /if \(!details.length && !socials.length\) return null/);
-  assert.match(jsx, /<Contact standalone chosen=\{chosen\} select=\{select\} \/>/);
+  assert.match(jsx, /<Contact standalone chosen=\{chosen\} select=\{select\}>\s*<ContactInformation settings=\{settings\} \/>\s*<\/Contact>/);
+  const form = readFileSync(new URL("../src/components/sections/Contact.jsx", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../src/pages/ContactPage.css", import.meta.url), "utf8");
+  assert.match(form, /<\/p>\s*\{standalone && children\}\s*<\/div>\s*<form/);
+  assert.match(css, /\.contact-information-list\s*\{[^}]*flex-direction: column/);
+  assert.match(css, /\.contact-information-socials\s*\{[^}]*justify-content: flex-start/);
   assert.match(jsx, /aria-label=\{social.name\}/);
   assert.match(jsx, /<SocialIcon platform=\{social.id\}/);
   assert.doesNotMatch(jsx, /<h2>Contact details<\/h2>/);

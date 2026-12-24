@@ -1,21 +1,21 @@
 /* Only the contact page's direct contact information. */
 .contact-information {
-  padding: 32px 6vw;
-  background: var(--cream);
-  color: var(--green);
-  --footer-icon-cutout: var(--cream);
+  margin-top: 28px;
+  color: var(--cream);
+  --footer-icon-cutout: #fffdf8;
 }
 .contact-information-list {
   display: flex;
-  flex-wrap: wrap;
-  gap: 22px 36px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
   list-style: none;
   margin: 0;
   padding: 0;
 }
 .contact-information-list li {
-  flex: 1 1 230px;
   min-width: 0;
+  max-width: 100%;
 }
 .contact-information-item {
   display: flex;
@@ -60,21 +60,20 @@ a.contact-information-item:hover .contact-information-value {
 .contact-information-socials {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 10px;
 }
 .contact-information-list + .contact-information-socials {
-  border-top: 1px solid var(--line);
-  margin-top: 22px;
-  padding-top: 18px;
+  margin-top: 20px;
 }
 .contact-information-socials a {
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
-  border: 1px solid var(--line);
+  border: 1px solid rgb(255 255 255 / 40%);
   border-radius: 50%;
+  background: #fffdf8;
   text-decoration: none;
 }
 .contact-social--instagram { color: #b52870; }
@@ -84,17 +83,17 @@ a.contact-information-item:hover .contact-information-value {
 .contact-social--x { color: #17251f; }
 .contact-information-socials a:hover,
 .contact-information-socials a:focus-visible {
-  background: var(--green);
+  background: transparent;
   color: #fffdf8;
   --footer-icon-cutout: var(--green);
 }
 .contact-information a:focus-visible {
-  outline: 2px solid var(--green);
+  outline: 2px solid var(--cream);
   outline-offset: 4px;
 }
 @media (max-width: 760px) {
   .contact-information {
-    padding: 24px 5vw;
+    margin-top: 22px;
   }
   .contact-information-list {
     gap: 16px;

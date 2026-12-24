@@ -79,9 +79,8 @@ export default function ContactPage() {
     select(trips.find((p) => p.slug === slug)?.id || "");
   }, []);
   return (
-    <>
-      <Contact standalone chosen={chosen} select={select} />
+    <Contact standalone chosen={chosen} select={select}>
       <ContactInformation settings={settings} />
-    </>
+    </Contact>
   );
 }
