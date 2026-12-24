@@ -51,6 +51,7 @@
  * content  (website documents and collections)
  *   listCollection(name)              -> object[]          (original order)
  *   saveCollection(name, items, { keyField, overwrite }) -> { inserted, updated, skipped }
+ *   writeGalleryItem(row, mode)       -> boolean (targeted new/slot/edit; slot requires blank image)
  *   updateEnquiry(id, patch, event)   -> boolean (atomic append)
  *   deleteCollection(name)            -> number
  *   getDocument(name)                 -> object | null
@@ -92,6 +93,7 @@ const REQUIRED = {
     "listCollection",
     "saveCollection",
     "updateEnquiry",
+    "writeGalleryItem",
     "deleteCollection",
     "deleteItem",
     "getDocument",

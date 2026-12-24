@@ -1,3 +1,4 @@
+import { sameGalleryItem } from "../../../services/galleryBatch.js";
 // backend/db/drivers/mongo/contentRepository.js
 // Stores the JSON files from /data:
 //   content_items      one row per item of an array file (packages, gallery, faqs...)
@@ -40,6 +41,28 @@ export function createContentRepository(db) {
         }
       }
       return result;
+    },
+
+    // Target only one gallery row. Bulk uploads never replace an occupied slot.
+    async writeGalleryItem(row, mode) {
+      const _id = "gallery:" + row.id;
+      if (mode === "slot" || mode === "edit") {
+        const filter = mode === "slot"
+          ? { _id, collection: "gallery", "data.packageId": row.packageId, "data.image": { $in: ["", null] } }
+          : { _id, collection: "gallery" };
+        const result = await items.updateOne(filter, { $set: { data: row } });
+        if (result.matchedCount) return true;
+        return sameGalleryItem((await items.findOne({ _id }))?.data, row);
+      }
+      const latest = await items.find({ collection: "gallery" }).sort({ position: -1 }).limit(1).toArray();
+      const position = (latest[0]?.position ?? -1) + 1;
+      try {
+        const result = await items.updateOne({ _id }, { $setOnInsert: { collection: "gallery", key: row.id, position, data: row } }, { upsert: true });
+        if (result.upsertedCount) return true;
+      } catch (error) {
+        if (error.code !== 11000) throw error;
+      }
+      return sameGalleryItem((await items.findOne({ _id }))?.data, row);
     },
 
     async updateEnquiry(id, update, event) {

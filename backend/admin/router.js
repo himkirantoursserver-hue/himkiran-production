@@ -34,6 +34,7 @@ import {
 import { packageFormView, packagesView } from "./packageViews.js";
 import { withPage } from "./pagination.js";
 import { loadAdminBranding } from "./branding.js";
+import { saveGalleryBatch } from "../services/galleryBatch.js";
 import {
   blogFormView,
   blogsView,
@@ -229,6 +230,20 @@ export async function handleAdmin(req, res) {
       });
     }
 
+    if (pathname === "/admin/gallery/bulk" && method === "POST") {
+      if (!safeEqual(req.headers["x-csrf-token"] || "", csrf))
+        return sendJson(res, 403, { error: "Session expired. Please refresh the page." });
+      let payload;
+      try {
+        payload = JSON.parse((await readBody(req, 128_000)).toString("utf8"));
+      } catch (error) {
+        return sendJson(res, error.status || 400, { error: "Invalid or oversized gallery request." });
+      }
+      const results = await saveGalleryBatch(repos, payload);
+      const published = results.some((row) => row.ok) ? await publishSite(repos) : null;
+      return sendJson(res, 200, { results, publishOk: published?.ok ?? null });
+    }
+
     const contentMatch = pathname.match(/^\/admin\/content\/([A-Za-z]+)$/);
     if (contentMatch && contentExists(contentMatch[1])) {
       const name = contentMatch[1];
@@ -258,7 +273,7 @@ export async function handleAdmin(req, res) {
         if (name !== "enquiries")
           return publishChange(
             ["gallery", "faqs", "homepage", "destinationsPage"].includes(name)
-              ? withPage(pathname + "?saved=1", base.query)
+              ? withPage(pathname + "?saved=1" + (name === "gallery" && base.query.get("package") ? "&package=" + encodeURIComponent(base.query.get("package")) : ""), base.query)
               : "/admin?msg=published",
           );
         const target = new URLSearchParams(url.searchParams);

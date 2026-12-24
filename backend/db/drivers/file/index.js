@@ -6,6 +6,7 @@ import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { duplicateError } from "../../contracts.js";
+import { sameGalleryItem } from "../../../services/galleryBatch.js";
 
 const now = () => new Date().toISOString();
 const emptyDb = () => ({
@@ -233,6 +234,21 @@ export async function createRepositories(env) {
           }
         }
         return result;
+      }, true),
+    writeGalleryItem: (row, mode) =>
+      run((db) => {
+        const bucket = (db.collections.gallery ||= {});
+        const current = bucket[row.id];
+        if (sameGalleryItem(current?.data, row)) return true;
+        if (mode === "slot" || mode === "edit") {
+          if (!current || (mode === "slot" && (current.data.packageId !== row.packageId || current.data.image))) return false;
+          current.data = row;
+          return true;
+        }
+        if (current) return false;
+        const position = Object.values(bucket).reduce((max, item) => Math.max(max, item.position), -1) + 1;
+        bucket[row.id] = { key: row.id, position, data: row };
+        return true;
       }, true),
     updateEnquiry: (id, update, event) =>
       run((db) => {

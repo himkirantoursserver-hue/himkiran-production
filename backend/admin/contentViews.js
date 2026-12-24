@@ -14,6 +14,7 @@ import { sanitizeContent, slugify } from "../services/blogService.js";
 import { randomUUID } from "node:crypto";
 import { esc, layout } from "./views.js";
 import { adminPage, adminPager, withPage } from "./pagination.js";
+import { galleryBulkView, galleryFilter, galleryFilterView, galleryListUrl } from "./galleryViews.js";
 const PAGE_FIELDS = {
   settings: {
     brand: "Business name",
@@ -116,22 +117,28 @@ export async function contentView(repos, name, base, message = "") {
     const packages = await repos.packages.findAll();
     const compact = name === "gallery" || name === "faqs";
     const route = "/admin/content/" + name;
+    const packageFilter = name === "gallery" ? galleryFilter(packages, base.query) : "";
+    const routeWithFilter = name === "gallery" ? galleryListUrl(packageFilter) : route;
+    const queryJoin = routeWithFilter.includes("?") ? "&" : "?";
     const editKey = base.query?.get("edit");
     const adding = base.query?.get("add") === "1";
     const selected = rows.find(
       (row) => (name === "faqs" ? row.question : row.id) === editKey,
     );
-    const paging = adminPage(rows, base.query);
-    const listUrl = withPage(route, paging.page);
-    if (compact && !adding && !selected) {
+    const paging = adminPage(packageFilter ? rows.filter(r => r.packageId === packageFilter) : rows, base.query);
+    const listUrl = withPage(routeWithFilter, paging.page);
+    if (name === "gallery" && base.query?.get("bulk") === "1") {
+      body = galleryBulkView(packages, rows, base, packageFilter);
+    } else if (compact && !adding && !selected) {
       body =
         '<div class="page-head"><h1>' +
         esc(labels[name]) +
         '</h1><a class="btn" href="' +
-        route +
-        '?add=1">+ Add ' +
-        (name === "gallery" ? "Gallery Image" : "FAQ") +
+        esc(routeWithFilter + queryJoin + (name === "gallery" ? "bulk=1" : "add=1")) +
+        '">+ Add ' +
+        (name === "gallery" ? "Gallery Images" : "FAQ") +
         "</a></div>";
+      if (name === "gallery") body += galleryFilterView(packages, packageFilter, rows);
       const headings =
         name === "gallery"
           ? ["Thumbnail", "Destination", "Caption", "ALT Text", "Actions"]
@@ -147,7 +154,7 @@ export async function contentView(repos, name, base, message = "") {
             const key = name === "faqs" ? row.question : row.id;
             const actions =
               '<a class="btn btn-small btn-light" href="' +
-              esc(withPage(route + "?edit=" + encodeURIComponent(key), paging.page)) +
+              esc(withPage(routeWithFilter + queryJoin + "edit=" + encodeURIComponent(key), paging.page)) +
               '">Edit</a> ' +
               '<form method="post" action="' +
               esc(listUrl) +
@@ -215,14 +222,14 @@ export async function contentView(repos, name, base, message = "") {
           })
           .join("") ||
         '<tr><td colspan="' + headings.length + '">No records yet.</td></tr>';
-      body += "</tbody></table></div>" + adminPager(paging, route);
+      body += "</tbody></table></div>" + adminPager(paging, route, packageFilter ? { package: packageFilter } : {});
     } else
       for (const row of compact ? [adding ? {} : selected] : [...rows, {}]) {
         const key = name === "faqs" ? row.question : row.id;
         if (compact)
           body += '<p><a href="' + esc(listUrl) + '">← Back to list</a></p>';
         body +=
-          '<form method="post"' + (compact ? ' action="' + esc(withPage(route + (adding ? "?add=1" : "?edit=" + encodeURIComponent(key)), paging.page)) + '"' : "") + ' class="panel form" data-csrf="' +
+          '<form method="post"' + (compact ? ' action="' + esc(withPage(routeWithFilter + queryJoin + (adding ? "add=1" : "edit=" + encodeURIComponent(key)), paging.page)) + '"' : "") + ' class="panel form" data-csrf="' +
           esc(base.csrf) +
           '">' +
           csrfField(base.csrf) +
@@ -315,7 +322,9 @@ export async function contentView(repos, name, base, message = "") {
     flash: message,
     body,
     scripts:
-      name === "pages"
+      name === "gallery" && base.query?.get("bulk") === "1"
+        ? adminScripts("editor-common.js", "gallery-bulk.js")
+        : name === "pages"
         ? adminScripts("ckeditor.js", "editor-common.js", "content-form.js")
         : ["gallery", "settings", "homepage", "destinationsPage"].includes(name)
           ? adminScripts("editor-common.js", "content-form.js")
@@ -440,6 +449,11 @@ export async function saveContent(repos, name, form, user) {
       throw new Error("Caption, image and ALT text are required.");
     if (row.packageId && !(await repos.packages.findById(row.packageId)))
       throw new Error("Invalid destination.");
+  }
+  if (name === "gallery") {
+    if (!(await repos.content.writeGalleryItem(row, key ? "edit" : "new")))
+      throw new Error("Gallery record changed. Reload and try again.");
+    return;
   }
   // Keep existing order, including after editing a question.
   const next = rows.map((r) => (r[keyField] === key ? row : r));

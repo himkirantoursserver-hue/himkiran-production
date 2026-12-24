@@ -299,3 +299,24 @@ test("gallery and FAQ pagination keeps complete edit and ordering context", asyn
   assert.match(faqList, /<tr><td>11<\/td>/);
   assert.match(faqList, /Move FAQ up/);
 });
+
+test("gallery bulk view offers multi-file input, package filter and only empty matching slot options", async () => {
+  const { contentView } = await import("../backend/admin/contentViews.js");
+  const gallery = [
+    { id: "empty-a", packageId: "p1", caption: "Empty first", alt: "First", image: "" },
+    { id: "full-a", packageId: "p1", caption: "Full first", alt: "First", image: "https://example.com/a.jpg" },
+    { id: "empty-b", packageId: "p2", caption: "Empty second", alt: "Second", image: "" },
+  ];
+  const repos = { content: { listCollection: async () => gallery }, packages: { findAll: async () => [{ id: "p1", name: "First trip" }, { id: "p2", name: "Second trip" }] } };
+  const base = { user: admin, csrf: "token", query: new URLSearchParams("package=p1") };
+  const list = await contentView(repos, "gallery", base);
+  assert.match(list, /package=p1&amp;bulk=1/);
+  assert.match(list, /Empty first/);
+  assert.doesNotMatch(list, /Empty second/);
+  const bulk = await contentView(repos, "gallery", { ...base, query: new URLSearchParams("package=p1&bulk=1") });
+  assert.match(bulk, /type="file" multiple/);
+  assert.match(bulk, /id="gallery-package"/);
+  assert.match(bulk, /empty-a/);
+  assert.doesNotMatch(bulk, /full-a/);
+  assert.match(bulk, /gallery-bulk\.js\?v=/);
+});

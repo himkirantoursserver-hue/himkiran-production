@@ -13,6 +13,7 @@ const files = [
   "package-form.js",
   "editor-common.js",
   "content-form.js",
+  "gallery-bulk.js",
   "ckeditor.js",
 ];
 
