@@ -40,12 +40,16 @@ export default function PackageDetailPage({ trip }) {
   return (
     <article className="hk-package">
       <header className="hk-package-hero">
-        {(trip.banner || trip.cover) && (
-          <picture>
+        {(trip.banner || trip.cover || trip.mobileBanner) && (
+          <picture className="hk-package-scenic">
             {trip.mobileBanner && (
               <source media="(max-width: 640px)" srcSet={trip.mobileBanner} />
             )}
-            <img src={trip.banner || trip.cover} alt={trip.imageAlt || ""} />
+            <img
+              src={trip.banner || trip.cover || trip.mobileBanner}
+              alt={trip.imageAlt || ""}
+              fetchPriority="high"
+            />
           </picture>
         )}
         <div className="hk-package-heading">
