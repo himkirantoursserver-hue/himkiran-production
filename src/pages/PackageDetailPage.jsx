@@ -3,6 +3,7 @@ import React from "react";
 import { enquiryUrl, useSite, tripUrl } from "../content.js";
 import { event } from "../tracking.js";
 import "./PackageDetailPage.css";
+import RelatedContentSliders from "../components/sections/RelatedContentSliders.jsx";
 
 export default function PackageDetailPage({ trip }) {
   const { settings } = useSite();
@@ -139,6 +140,7 @@ export default function PackageDetailPage({ trip }) {
           </a>
         </aside>
       </div>
+      <RelatedContentSliders trip={trip} />
     </article>
   );
 }

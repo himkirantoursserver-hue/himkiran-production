@@ -4,6 +4,7 @@ import { useSite } from "../content.js";
 import BannerSlider from "../components/sections/BannerSlider.jsx";
 import DestinationListing from "../components/sections/DestinationListing.jsx";
 import WhyChooseHimkiran from "../components/sections/WhyChooseHimkiran.jsx";
+import RelatedContentSliders from "../components/sections/RelatedContentSliders.jsx";
 
 export default function DestinationsPage({ page = 1, onPage }) {
   const { destinationsPage: copy, trips } = useSite();
@@ -29,6 +30,7 @@ export default function DestinationsPage({ page = 1, onPage }) {
             : trips.find((trip) => trip.id === why.imagePackageId)
         }
       />
+      <RelatedContentSliders />
     </>
   );
 }
